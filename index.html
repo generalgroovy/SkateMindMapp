@@ -1,62 +1,1861 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f6f5f0"><title>SkateTree</title>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SkateTree</title>
+
 <style>
-:root{color-scheme:light;--bg:#f6f5f0;--paper:#fffefa;--ink:#202a2a;--muted:#596663;--line:#c6ccc5;--sh:#376fae;--bv:#9258a7;--fl:#b45432;--nooby:#e2e5df;--wonky:#f2c56b;--solid:#357963;--solidtext:#fff; font:16px/1.35 system-ui,sans-serif}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink)}button,select{font:inherit;color:inherit;background:var(--paper);border:1px solid #c8cec5;border-radius:8px;padding:7px 11px;font-weight:650;cursor:pointer}button:focus-visible,select:focus-visible{outline:3px solid #376fae;outline-offset:2px}button:hover{background:#e8ebe4}header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px clamp(12px,2vw,28px);border-bottom:1px solid #d5d9d0}h1{font-size:clamp(23px,3vw,32px);letter-spacing:-.055em;line-height:1;margin:0;font-weight:850}header .sub{font-size:12px;color:var(--muted);font-weight:650;letter-spacing:.04em;text-transform:uppercase}.brand{margin-right:auto}.actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.legend{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding:8px clamp(12px,2vw,28px);border-bottom:1px solid #d5d9d0;font-size:13px;font-weight:700}.legend .group{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.key{display:inline-flex;gap:5px;align-items:center;white-space:nowrap}.dot{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;font-size:12px;font-weight:850;border:1px solid #aeb8ad}.nooby{background:var(--nooby)}.wonky{background:var(--wonky)}.solid{background:var(--solid);color:white}.stripe{width:15px;height:5px;border-radius:3px;background:var(--c)}.legend .hint{margin-left:auto;color:var(--muted);font-weight:550}.layout{display:grid;grid-template-columns:minmax(0,1fr) 235px;max-width:1450px;margin:auto;height:calc(100dvh - 112px);min-height:440px}.stage{position:relative;min-width:0;min-height:0;overflow:hidden}svg{display:block;width:100%;height:100%;touch-action:none;user-select:none}.edge{stroke:#b8c2b9;stroke-width:1.7;fill:none;stroke-linecap:round}.edge.active{stroke:#465e51;stroke-width:3}.edge.dim,.family.dim{opacity:.22}.family{transition:opacity .12s}.family-label{font-size:19px;font-weight:850;fill:var(--ink);text-anchor:middle;paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round;pointer-events:none}.stance-label{font-size:24px;font-weight:900;letter-spacing:1.8px;fill:var(--ink);text-anchor:middle;pointer-events:none}.stance-stat{font-size:13px;font-weight:750;fill:var(--muted);text-anchor:middle;pointer-events:none}.wedge{stroke:var(--paper);stroke-width:1.6;cursor:pointer;outline:none}.wedge:hover,.wedge:focus-visible,.wedge.active{stroke:#202a2a;stroke-width:2.8}.wedge.dim,.wedge-label.dim{opacity:.24}.wedge-label{font-weight:850;pointer-events:none;text-anchor:middle;dominant-baseline:central;fill:var(--ink)}.wedge-label.solid{fill:white}.ring{fill:none;stroke-width:5;pointer-events:none}.center{font-weight:900;letter-spacing:.5px;text-anchor:middle;fill:var(--ink);font-size:15px}.sidebar{padding:18px 15px 12px 0;display:flex;flex-direction:column;justify-content:center;gap:24px;min-width:0}.section-title{font-size:12px;text-transform:uppercase;letter-spacing:.12em;font-weight:850;color:var(--muted);margin:0 0 8px}.big{font-size:38px;line-height:1;letter-spacing:-.06em;font-weight:850}.big small{font-size:18px;color:var(--muted);letter-spacing:0}.meter{height:8px;border-radius:10px;background:var(--nooby);display:flex;overflow:hidden;margin:9px 0}.meter span{height:100%;display:block}.meter .s{background:var(--solid)}.meter .w{background:var(--wonky)}.stat-line{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);font-weight:650}.stance-row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:750;font-size:14px;padding:5px 0}.stance-row .meter{width:72px;margin:0}.detail{border-top:1px solid #d0d5cc;padding-top:14px;min-height:145px}.detail h2{font-size:19px;line-height:1.2;margin:0 0 7px;font-weight:850}.detail p{font-size:14px;color:var(--muted);margin:5px 0}.detail .states{display:flex;gap:4px;flex-wrap:wrap;margin-top:12px}.detail .states button{font-size:12px;padding:6px 8px}.detail button[aria-pressed=true]{border:2px solid var(--ink);padding:5px 7px}.tip{position:absolute;z-index:3;pointer-events:none;max-width:260px;padding:9px 12px;border:1px solid #c6ccc5;border-radius:9px;background:var(--paper);box-shadow:0 4px 14px #25332816;font-size:13px}.tip strong{font-size:15px;display:block}.tip[hidden]{display:none}.zoom{position:absolute;left:12px;bottom:12px;display:flex;gap:5px}.zoom button{font-size:18px;min-width:36px;padding:4px 8px}.notice{font-size:12px;color:#8a3c24}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}@media(max-width:850px){.layout{grid-template-columns:minmax(0,1fr) 190px}.legend .hint{display:none}.sidebar{padding-right:10px}}@media(max-width:680px){header{gap:8px;padding:10px}.brand .sub{display:none}.actions{gap:4px}.actions button,.actions select{font-size:12px;padding:6px}.legend{padding:7px 10px;gap:5px 12px;font-size:11px}.legend .group{gap:7px}.dot{width:17px;height:17px}.layout{display:flex;flex-direction:column;height:auto;min-height:0}.stage{height: min(105vw, 66dvh);min-height:300px}.sidebar{padding:12px 16px;display:grid;grid-template-columns:1fr 1fr;gap:14px;border-top:1px solid #d5d9d0}.detail{grid-column:1/-1;min-height:0}.big{font-size:29px}.tip{display:none}.zoom{left:6px;bottom:6px}.zoom button{font-size:16px;min-width:32px}.stance-row{font-size:12px;padding:3px 0}.stance-row .meter{width:45px}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
-</style></head><body>
-<header><div class="brand"><h1>SkateTree</h1><div class="sub">Flatground progression</div></div><div class="actions"><label class="sr" for="stance">Stance view</label><select id="stance"><option value="all">All stances</option><option value="regular">Regular</option><option value="fakie">Fakie</option><option value="switch">Switch</option><option value="nollie">Nollie</option></select><button id="export">Export</button><button id="import">Import</button><button id="reset">Reset progress</button><input id="file" type="file" accept="application/json" hidden></div></header>
-<div class="legend"><div class="group"><span class="key"><i class="stripe" style="--c:var(--sh)"></i>Shove</span><span class="key"><i class="stripe" style="--c:var(--bv)"></i>Body varial</span><span class="key"><i class="stripe" style="--c:var(--fl)"></i>Flip</span></div><div class="group"><span class="key"><i class="dot nooby">·</i>Nooby</span><span class="key"><i class="dot wonky">~</i>Wonky</span><span class="key"><i class="dot solid">✓</i>Solid</span></div><span class="hint">Click a slice to cycle · Hover for details</span></div>
-<main class="layout"><section class="stage" id="stage"><svg id="tree" viewBox="-445 -445 890 890" aria-label="Skateboard trick skill tree"><g id="scene"></g></svg><div id="tip" class="tip" hidden></div><div class="zoom"><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button><button id="fit" aria-label="Fit tree">Fit</button></div></section><aside class="sidebar"><section><h2 class="section-title">Overall progress</h2><div class="big" id="total"></div><div id="meter" class="meter"></div><div id="counts" class="stat-line"></div></section><section><h2 class="section-title">By stance</h2><div id="stanceStats"></div></section><section class="detail" id="detail"><h2>Explore the tree</h2><p>Each circle is a trick family. Each slice is a distinct variation.</p><p>F/B = frontside/backside · K/H = kick/heel.</p></section><div id="notice" class="notice" role="status"></div></aside></main>
-<script>
-'use strict';
-const NS='http://www.w3.org/2000/svg', $=id=>document.getElementById(id), svg=$('tree'), scene=$('scene'), tip=$('tip'), stage=$('stage');
-const STANCES=[['regular','Regular',-135],['fakie','Fakie',-45],['switch','Switch',45],['nollie','Nollie',135]];
-const COMPONENTS=[{id:'sh',name:'Shove',color:'#376fae',values:[['fs','F','FS shove-it'],['bs','B','BS shove-it']]},{id:'bv',name:'Body varial',color:'#9258a7',values:[['fs','F','FS body varial'],['bs','B','BS body varial']]},{id:'fl',name:'Flip',color:'#b45432',values:[['kick','K','Kickflip'],['heel','H','Heelflip']]}];
-const FAMILIES=[{id:'ollie',mask:0,label:'Ollie',x:78,y:0,r:23},{id:'shove',mask:1,label:'Shove',x:183,y:-94,r:31},{id:'bodyvarial',mask:2,label:'Body varial',x:183,y:0,r:31},{id:'flip',mask:4,label:'Flip',x:183,y:94,r:31},{id:'shove_bodyvarial',mask:3,label:'Sh + BV',x:293,y:-106,r:37},{id:'shove_flip',mask:5,label:'Sh + Fl',x:293,y:0,r:37},{id:'bodyvarial_flip',mask:6,label:'BV + Fl',x:293,y:106,r:37},{id:'shove_bodyvarial_flip',mask:7,label:'Sh + BV + Fl',x:414,y:0,r:48}];
-const STATES=['Nooby','Wonky','Solid'], MARKS=['·','~','✓'], FILLS=['var(--nooby)','var(--wonky)','var(--solid)'], KEY='skatetree-progress-v1';
-const nodes=[], variants=new Map(), edges=[], stanceGroups=new Map();let progress={}, selected=null, hovered=null, focusMode='all', view={x:-445,y:-445,w:890,h:890};
-function el(tag,attrs={},parent){const e=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);if(parent)parent.append(e);return e}
-function text(parent,x,y,content,cls,attrs={}){const t=el('text',{x,y,class:cls,...attrs},parent);t.textContent=content;return t}
-function rotate(x,y,a){const t=a*Math.PI/180;return [x*Math.cos(t)-y*Math.sin(t),x*Math.sin(t)+y*Math.cos(t)]}
-function polar(r,a){return [r*Math.cos(a),r*Math.sin(a)]}
-function arc(r,a,b){const p=polar(r,a),q=polar(r,b);return `M ${p.join(' ')} A ${r} ${r} 0 ${b-a>Math.PI?1:0} 1 ${q.join(' ')}`}
-function wedge(r,a,b){const p=polar(r,a),q=polar(r,b);return `M 0 0 L ${p.join(' ')} A ${r} ${r} 0 ${b-a>Math.PI?1:0} 1 ${q.join(' ')} Z`}
-function makeVariants(mask){let list=[{parts:{},code:'',names:[],ids:[]}];for(let i=0;i<3;i++){if(!(mask&(1<<i)))continue;const c=COMPONENTS[i];list=list.flatMap(v=>c.values.map(([id,code,name])=>({parts:{...v.parts,[c.id]:id},code:v.code+code,names:[...v.names,name],ids:[...v.ids,id]})))}return list}
-function popName(s){return {regular:'Ollie',fakie:'Fakie ollie',switch:'Switch ollie',nollie:'Nollie'}[s]}
-function trickName(v){if(!v.node.mask)return popName(v.node.stance);const p=v.parts;let name=v.names.join(' + ');if(v.node.mask===5){name=p.sh==='bs'&&p.fl==='kick'?'Varial kickflip':p.sh==='fs'&&p.fl==='heel'?'Varial heelflip':p.sh==='fs'&&p.fl==='kick'?'Hardflip':'Inward heelflip'}return (v.node.stance==='regular'?'':v.node.stanceLabel+' ')+name}
-for(const [stance,stanceLabel,angle] of STANCES){for(const f of FAMILIES){const [x,y]=rotate(f.x,f.y,angle),node={...f,x,y,stance,stanceLabel,angle,key:stance+':'+f.id,variants:[]};node.variants=makeVariants(f.mask).map(v=>{const id=stance+'|'+f.id+'|'+(v.ids.join('_')||'base');const out={...v,id,node};variants.set(id,out);return out});nodes.push(node)}}
-function clean(data){if(!data||typeof data!=='object'||Array.isArray(data))throw Error('Expected a progress object');const out={};for(const [id,n] of Object.entries(data))if(variants.has(id)&&Number.isInteger(n)&&n>=0&&n<=2)out[id]=n;return out}
-try{progress=clean(JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{progress={}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(progress));$('notice').textContent=''}catch{$('notice').textContent='Browser storage unavailable. Export to keep progress.'}}
-const state=v=>progress[v.id]||0;
-function makeEdge(g,a,b){const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);const start=(a.r||0)+7,end=(b.r||0)+7;const line=el('line',{x1:a.x+dx/d*start,y1:a.y+dy/d*start,x2:b.x-dx/d*end,y2:b.y-dy/d*end,class:'edge'},g);edges.push({a,b,el:line,stance:b.stance})}
-for(const [stance,stanceLabel,angle] of STANCES){const group=el('g',{},scene);stanceGroups.set(stance,group);const ns=nodes.filter(n=>n.stance===stance),eg=el('g',{},group);for(const n of ns){if(n.mask===0)makeEdge(eg,{x:0,y:0,r:30,mask:-1},n);else for(const p of ns)if((p.mask&n.mask)===p.mask&&[1,2,4].includes(n.mask^p.mask))makeEdge(eg,p,n)}
-for(const n of ns){const g=el('g',{class:'family',transform:`translate(${n.x} ${n.y})`},group);n.el=g;const count=n.variants.length;const start=-Math.PI/2;const step=2*Math.PI/count;for(let i=0;i<count;i++){const v=n.variants[i],a=start+i*step,b=a+step;v.el=el(count===1?'circle':'path',count===1?{r:n.r,class:'wedge',tabindex:0,role:'button'}:{d:wedge(n.r,a,b),class:'wedge',tabindex:0,role:'button'},g);v.el.dataset.id=v.id;const [tx,ty]=count===1?[0,0]:polar(n.r*(count===2?.52:.68),(a+b)/2);v.label=text(g,tx,ty,'','wedge-label',{'font-size':count===8?12:count===4?14:16});if(count>1){const [mx,my]=polar(n.r*.31,(a+b)/2);v.mark=text(g,mx,my,'','wedge-label',{'font-size':count===8?8:11});}v.el.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch'){hovered=v;inspect(v);highlight(v);showTip(v,e)}});v.el.addEventListener('pointermove',e=>{if(hovered===v)showTip(v,e)});v.el.addEventListener('pointerleave',()=>{hovered=null;tip.hidden=true;inspect(selected);highlight(selected)});v.el.addEventListener('focus',()=>{hovered=v;inspect(v);highlight(v)});v.el.addEventListener('blur',()=>{hovered=null;inspect(selected);highlight(selected)});v.el.addEventListener('click',e=>{if(suppressClick)return;selected=v; if(e.pointerType==='touch'||matchMedia('(pointer:coarse)').matches){inspect(v);highlight(v)}else setState(v,(state(v)+1)%3)});v.el.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();selected=v;setState(v,(state(v)+1)%3)}});refresh(v)}
-const comps=COMPONENTS.filter((_,i)=>n.mask&(1<<i));if(comps.length<=1)el('circle',{r:n.r+3,class:'ring',stroke:comps[0]?.color||'#66786d'},g);else comps.forEach((c,i)=>el('path',{d:arc(n.r+3,-Math.PI/2+i*2*Math.PI/comps.length+.035,-Math.PI/2+(i+1)*2*Math.PI/comps.length-.035),stroke:c.color,class:'ring'},g));n.labelEl=text(g,0,n.r+23,n.mask?n.label:(stance==='nollie'?'Nollie':'Ollie'),'family-label')}
-const [ax,ay]=rotate(1,0,angle),lx=Math.sign(ax)*354,ly=ay<0?-397:398;text(group,lx,ly,stanceLabel.toUpperCase(),'stance-label');const label=text(group,lx,ly+18,'','stance-stat');group.statLabel=label}
-const hub=el('g',{},scene);el('circle',{r:30,fill:'#fffefa',stroke:'#9ba99c','stroke-width':2},hub);text(hub,0,5,'SKATE','center');
-function placeLabels(){
- const circles=[...nodes.map(n=>({x:n.x,y:n.y,r:n.r+8})),{x:0,y:0,r:36}], occupied=[];
- for(const g of stanceGroups.values()){for(const t of g.querySelectorAll('.stance-label,.stance-stat')){const b=t.getBBox();occupied.push({x:b.x-3,y:b.y-3,w:Math.max(b.width,120),h:Math.max(b.height,17)})}}
- const collision=(r)=>{let cost=0;for(const c of circles){const dx=Math.max(r.x-c.x,0,c.x-r.x-r.w),dy=Math.max(r.y-c.y,0,c.y-r.y-r.h);if(dx*dx+dy*dy<c.r*c.r)cost+=1000+(c.r-Math.hypot(dx,dy))*10}for(const o of occupied){const w=Math.min(r.x+r.w,o.x+o.w)-Math.max(r.x,o.x),h=Math.min(r.y+r.h,o.y+o.h)-Math.max(r.y,o.y);if(w>0&&h>0)cost+=1000+w*h}return cost};
- for(const n of [...nodes].sort((a,b)=>b.labelEl.getBBox().width-a.labelEl.getBBox().width)){const t=n.labelEl,b=t.getBBox(),w=b.width+6,h=b.height+4,base=n.r+9;let best=null;for(const gap of [0,5,12,22])for(const [dx,dy] of [[0,1],[0,-1],[1,0],[-1,0],[.707,.707],[-.707,.707],[.707,-.707],[-.707,-.707]]){const dist=base+gap+Math.abs(dx)*w/2+Math.abs(dy)*h/2,cx=n.x+dx*dist,cy=n.y+dy*dist,r={x:cx-w/2,y:cy-h/2,w,h};const overflow=Math.max(0,Math.abs(cx)+w/2-435)+Math.max(0,Math.abs(cy)+h/2-435);const score=collision(r)+gap*3+(dy===1?0:dy===-1?3:7)+overflow*100;if(!best||score<best.score)best={score,r,cx,cy}}t.setAttribute('x',best.cx-n.x);t.setAttribute('y',best.cy-n.y+6);occupied.push(best.r)}
+:root {
+  --bg: #f6f5f0;
+  --paper: #fffefa;
+  --ink: #202a2a;
+  --muted: #596663;
+  --line: #aab5ac;
+
+  --sh: #376fae;
+  --bv: #9258a7;
+  --fl: #b45432;
+
+  --nooby: #e2e5df;
+  --wonky: #f2c56b;
+  --solid: #357963;
+
+  font: 16px/1.35 system-ui, sans-serif;
 }
-function refresh(v){const s=state(v);v.el.setAttribute('fill',FILLS[s]);v.el.setAttribute('aria-label',`${trickName(v)}, ${STATES[s]}`);v.label.textContent=v.code||MARKS[s];v.label.classList.toggle('solid',s===2);if(v.mark){v.mark.textContent=s?MARKS[s]:'';v.mark.classList.toggle('solid',s===2)}}
-function counts(list){const c=[0,0,0];for(const v of list)c[state(v)]++;return c}
-function meter(c){const n=c.reduce((a,b)=>a+b,0);return `<span class="s" style="width:${100*c[2]/n}%"></span><span class="w" style="width:${100*c[1]/n}%"></span>`}
-function stats(){const c=counts(variants.values());$('total').innerHTML=`${c[2]}<small> / 108 solid</small>`;$('meter').innerHTML=meter(c);$('counts').textContent=`${c[1]} wonky · ${c[0]} nooby`;$('stanceStats').innerHTML='';for(const [s,name] of STANCES){const sc=counts([...variants.values()].filter(v=>v.node.stance===s));const row=document.createElement('div');row.className='stance-row';row.innerHTML=`<span>${name}</span><div class="meter">${meter(sc)}</div><span>${sc[2]}/27</span>`;$('stanceStats').append(row);stanceGroups.get(s).statLabel.textContent=`${sc[2]} solid · ${sc[1]} wonky`}}
-function subset(a,b){return Object.entries(a.parts).every(([k,v])=>b.parts[k]===v)}
-function highlight(v){for(const n of nodes){const related=v&&n.stance===v.node.stance&&((n.mask&v.node.mask)===n.mask||(n.mask&v.node.mask)===v.node.mask);n.el.classList.toggle('dim',!!v&&!related);for(const w of n.variants){const match=related&&(subset(w,v)||subset(v,w));w.el.classList.toggle('dim',!!v&&related&&!match);w.label.classList.toggle('dim',!!v&&related&&!match);if(w.mark)w.mark.classList.toggle('dim',!!v&&related&&!match);w.el.classList.toggle('active',w===v)}}for(const e of edges){const match=v&&e.stance===v.node.stance&&e.a.mask>=0&&(((e.a.mask&v.node.mask)===e.a.mask&&(e.b.mask&v.node.mask)===e.b.mask)||((e.a.mask&v.node.mask)===v.node.mask&&(e.b.mask&v.node.mask)===v.node.mask));e.el.classList.toggle('active',!!match);e.el.classList.toggle('dim',!!v&&!match)}}
-function inspect(v){const d=$('detail');d.replaceChildren();const h=document.createElement('h2');h.textContent=v?trickName(v):'Explore the tree';d.append(h);const p=document.createElement('p');p.textContent=v?(v.names.join(' · ')||'Foundation'):'Each circle is a trick family. Each slice is a distinct variation.';d.append(p);const q=document.createElement('p');q.textContent=v?`${v.node.stanceLabel} · Layer ${v.names.length} · ${STATES[state(v)]}`:'F/B = frontside/backside · K/H = kick/heel.';d.append(q);if(v){const buttons=document.createElement('div');buttons.className='states';STATES.forEach((s,i)=>{const b=document.createElement('button');b.textContent=s;b.className=['nooby','wonky','solid'][i];b.setAttribute('aria-pressed',state(v)===i);b.addEventListener('click',()=>{selected=v;setState(v,i)});buttons.append(b)});d.append(buttons)}}
-function showTip(v,e){tip.replaceChildren();const t=document.createElement('strong');t.textContent=trickName(v);tip.append(t,`${v.names.join(' · ')||'Foundation'} · ${STATES[state(v)]}`);tip.hidden=false;const r=stage.getBoundingClientRect();tip.style.left=Math.max(4,Math.min(e.clientX-r.left+15,r.width-tip.offsetWidth-5))+'px';tip.style.top=Math.max(4,Math.min(e.clientY-r.top+15,r.height-tip.offsetHeight-5))+'px'}
-function setState(v,n){if(n===0)delete progress[v.id];else progress[v.id]=n;save();refresh(v);stats();inspect(v);highlight(v);if(!tip.hidden)tip.hidden=true}
-function applyView(){svg.setAttribute('viewBox',`${view.x} ${view.y} ${view.w} ${view.h}`)}
-function fit(){if(focusMode==='all'){view={x:-445,y:-445,w:890,h:890}}else{const list=nodes.filter(n=>n.stance===focusMode),g=stanceGroups.get(focusMode),b=g.getBBox();const pad=22;view={x:b.x-pad,y:b.y-pad,w:b.width+2*pad,h:b.height+2*pad}}applyView()}
-function point(x,y){const p=new DOMPoint(x,y);return p.matrixTransform(svg.getScreenCTM().inverse())}
-function zoom(f,x,y){const p=x==null?{x:view.x+view.w/2,y:view.y+view.h/2}:point(x,y);if(view.w*f<100||view.w*f>1800)return;view.x=p.x+(view.x-p.x)*f;view.y=p.y+(view.y-p.y)*f;view.w*=f;view.h*=f;applyView()}
-let drag=null,suppressClick=false;const pointers=new Map();let pinch=null;
-svg.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(e.deltaY*.0015),e.clientX,e.clientY)},{passive:false});svg.addEventListener('pointerdown',e=>{suppressClick=false;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size===2){const [a,b]=[...pointers.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y)};drag=null;suppressClick=true;return}if(e.target.closest('.wedge'))return;drag={id:e.pointerId,x:e.clientX,y:e.clientY};svg.setPointerCapture(e.pointerId)});svg.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId))return;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pinch&&pointers.size===2){const[a,b]=[...pointers.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(d>0&&pinch.d>0)zoom(pinch.d/d,(a.x+b.x)/2,(a.y+b.y)/2);pinch.d=d;return}if(!drag||drag.id!==e.pointerId)return;const a=point(drag.x,drag.y),b=point(e.clientX,e.clientY);view.x+=a.x-b.x;view.y+=a.y-b.y;drag.x=e.clientX;drag.y=e.clientY;applyView()});function end(e){pointers.delete(e.pointerId);if(drag?.id===e.pointerId)drag=null;if(pointers.size<2)pinch=null}svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);svg.addEventListener('pointerleave',e=>{if(!svg.hasPointerCapture(e.pointerId))end(e)});
-function changeFocus(s){focusMode=s;for(const [id,g] of stanceGroups)g.style.display=s==='all'||s===id?'':'none';hub.style.display=s==='all'?'':'none';selected=null;hovered=null;tip.hidden=true;inspect(null);highlight(null);fit()}
-$('stance').addEventListener('change',e=>changeFocus(e.target.value));$('fit').onclick=fit;$('plus').onclick=()=>zoom(.8);$('minus').onclick=()=>zoom(1.25);
-$('reset').onclick=()=>{if(confirm('Reset all 108 trick variations?')){progress={};save();variants.forEach(refresh);stats();inspect(selected)}};$('export').onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify({version:1,progress},null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='skatetree-progress.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};$('import').onclick=()=>$('file').click();$('file').onchange=async e=>{try{const file=e.target.files[0];if(!file)return;const raw=JSON.parse(await file.text());const next=clean(raw.progress??raw);if(confirm('Replace current progress with imported progress?')){progress=next;save();variants.forEach(refresh);stats();inspect(selected)}}catch{$('notice').textContent='Invalid progress file.'}finally{e.target.value=''}};
-placeLabels();stats();if(matchMedia('(max-width:680px)').matches){$('stance').value='regular';changeFocus('regular')}else fit();
-</script></body></html>
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+button, select {
+  font: inherit;
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid #bec7bd;
+  border-radius: 7px;
+  padding: 7px 12px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #e9ece5;
+}
+
+button:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--sh);
+  outline-offset: 3px;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px 20px;
+  border-bottom: 1px solid #d5d9d0;
+}
+
+h1 {
+  margin: 0;
+  font-size: 30px;
+  font-weight: 900;
+  letter-spacing: -.05em;
+}
+
+.brand {
+  margin-right: auto;
+}
+
+.subtitle {
+  font-size: 12px;
+  font-weight: 750;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* Legend */
+
+.legend {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px 24px;
+  padding: 9px 20px;
+  border-bottom: 1px solid #d5d9d0;
+  font-size: 13px;
+  font-weight: 750;
+}
+
+.legend-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.key {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.stripe {
+  width: 18px;
+  height: 6px;
+  border-radius: 3px;
+}
+
+.dot {
+  display: inline-grid;
+  place-items: center;
+  width: 21px;
+  height: 21px;
+  border: 1px solid #aeb8ad;
+  border-radius: 50%;
+  font-weight: 900;
+}
+
+.nooby { background: var(--nooby); }
+.wonky { background: var(--wonky); }
+.solid { background: var(--solid); color: white; }
+
+/* Stable layout */
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 240px;
+  height: calc(100dvh - 115px);
+  min-height: 580px;
+}
+
+.stage {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  user-select: none;
+}
+
+/* Static tree geometry */
+
+.guide {
+  fill: none;
+  stroke: #dce1d8;
+  stroke-width: 1.5;
+  stroke-dasharray: 4 9;
+  pointer-events: none;
+}
+
+.region-divider {
+  stroke: #cdd4ca;
+  stroke-width: 1.5;
+  pointer-events: none;
+}
+
+.edge {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 2;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+.edge.active {
+  stroke: #294d3f;
+}
+
+/* No transformations, fading or size changes on hover */
+
+.wedge {
+  stroke: var(--paper);
+  stroke-width: 2;
+  cursor: pointer;
+  outline: none;
+}
+
+.wedge:hover,
+.wedge:focus-visible,
+.wedge.active {
+  stroke: #25352e;
+}
+
+.wedge.related {
+  stroke: #78998a;
+}
+
+.ring {
+  fill: none;
+  stroke-width: 6;
+  pointer-events: none;
+}
+
+.wedge-label {
+  font-weight: 850;
+  text-anchor: middle;
+  dominant-baseline: central;
+  fill: var(--ink);
+  pointer-events: none;
+}
+
+.wedge-label.solid {
+  fill: white;
+}
+
+.family-label {
+  fill: var(--ink);
+  font-size: 25px;
+  font-weight: 850;
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: var(--bg);
+  stroke-width: 7px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.stance-label {
+  font-size: 35px;
+  font-weight: 950;
+  letter-spacing: 3px;
+  fill: var(--ink);
+  text-anchor: middle;
+  pointer-events: none;
+}
+
+.stance-stat {
+  font-size: 19px;
+  font-weight: 750;
+  fill: var(--muted);
+  text-anchor: middle;
+  pointer-events: none;
+}
+
+.center-label {
+  font-size: 17px;
+  font-weight: 900;
+  text-anchor: middle;
+  fill: var(--ink);
+  pointer-events: none;
+}
+
+/* Fixed information panel */
+
+.sidebar {
+  min-width: 0;
+  padding: 20px 16px;
+  border-left: 1px solid #d5d9d0;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+
+.section-title {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  font-weight: 850;
+}
+
+.big {
+  font-size: 40px;
+  line-height: 1;
+  font-weight: 900;
+  letter-spacing: -.06em;
+}
+
+.big small {
+  font-size: 16px;
+  color: var(--muted);
+  letter-spacing: 0;
+}
+
+.meter {
+  display: flex;
+  height: 9px;
+  overflow: hidden;
+  border-radius: 9px;
+  background: var(--nooby);
+  margin: 10px 0;
+}
+
+.meter span {
+  display: block;
+  height: 100%;
+}
+
+.meter .s { background: var(--solid); }
+.meter .w { background: var(--wonky); }
+
+.stat-line {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.stance-row {
+  display: grid;
+  grid-template-columns: 1fr 65px 42px;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  font-size: 14px;
+  font-weight: 750;
+}
+
+.stance-row .meter {
+  margin: 0;
+  height: 7px;
+}
+
+.stance-row span:last-child {
+  text-align: right;
+}
+
+/* Inspector never affects tree dimensions */
+
+.detail {
+  border-top: 1px solid #cdd4ca;
+  padding-top: 16px;
+  min-height: 250px;
+}
+
+#detailName {
+  font-size: 22px;
+  font-weight: 850;
+  line-height: 1.15;
+  margin: 0 0 12px;
+  min-height: 52px;
+}
+
+#detailParts {
+  font-size: 15px;
+  min-height: 62px;
+  margin: 0;
+}
+
+#detailMeta {
+  font-size: 13px;
+  font-weight: 750;
+  color: var(--muted);
+  min-height: 38px;
+  margin: 10px 0;
+}
+
+.state-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.state-buttons button {
+  font-size: 12px;
+  border: 2px solid transparent;
+  padding: 6px 8px;
+}
+
+.state-buttons button[aria-pressed="true"] {
+  border-color: var(--ink);
+}
+
+.state-buttons button:disabled {
+  cursor: default;
+}
+
+.help {
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.notice {
+  font-size: 12px;
+  color: #983f25;
+}
+
+.zoom {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  display: flex;
+  gap: 5px;
+}
+
+.zoom button {
+  min-width: 38px;
+  font-weight: 850;
+}
+
+@media (max-width: 750px) {
+  header {
+    padding: 10px;
+  }
+
+  h1 {
+    font-size: 25px;
+  }
+
+  .controls button,
+  .controls select {
+    font-size: 12px;
+    padding: 6px 8px;
+  }
+
+  .legend {
+    padding: 8px 10px;
+    font-size: 11px;
+    gap: 8px;
+  }
+
+  .legend-group {
+    gap: 8px;
+  }
+
+  .layout {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    min-height: 0;
+  }
+
+  .stage {
+    height: max(100vw, 440px);
+  }
+
+  .sidebar {
+    border-left: 0;
+    border-top: 1px solid #d5d9d0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .detail, .help, .notice {
+    grid-column: 1 / -1;
+  }
+
+  .detail {
+    min-height: 180px;
+  }
+
+  #detailName {
+    min-height: 28px;
+  }
+
+  #detailParts {
+    min-height: 24px;
+  }
+
+  #detailMeta {
+    min-height: 22px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="brand">
+    <h1>SkateTree</h1>
+    <div class="subtitle">Flatground progression</div>
+  </div>
+
+  <div class="controls">
+    <select id="stance" aria-label="Stance view">
+      <option value="all">All stances</option>
+      <option value="regular">Regular</option>
+      <option value="fakie">Fakie</option>
+      <option value="switch">Switch</option>
+      <option value="nollie">Nollie</option>
+    </select>
+
+    <button id="export">Export</button>
+    <button id="import">Import</button>
+    <button id="reset">Reset</button>
+
+    <input id="file" type="file"
+           accept="application/json" hidden>
+  </div>
+</header>
+
+<div class="legend">
+  <div class="legend-group">
+    <span class="key">
+      <i class="stripe" style="background:var(--sh)"></i>
+      Shove-it
+    </span>
+
+    <span class="key">
+      <i class="stripe" style="background:var(--bv)"></i>
+      Body varial
+    </span>
+
+    <span class="key">
+      <i class="stripe" style="background:var(--fl)"></i>
+      Flip
+    </span>
+  </div>
+
+  <div class="legend-group">
+    <span class="key">
+      <i class="dot nooby">·</i>Nooby
+    </span>
+
+    <span class="key">
+      <i class="dot wonky">~</i>Wonky
+    </span>
+
+    <span class="key">
+      <i class="dot solid">✓</i>Solid
+    </span>
+  </div>
+</div>
+
+<main class="layout">
+
+  <section class="stage">
+    <svg id="tree"
+         viewBox="-600 -600 1200 1200"
+         aria-label="Skateboard skill tree">
+
+      <g id="guides"></g>
+      <g id="scene"></g>
+
+    </svg>
+
+    <div class="zoom">
+      <button id="minus" aria-label="Zoom out">−</button>
+      <button id="plus" aria-label="Zoom in">+</button>
+      <button id="fit">Fit</button>
+    </div>
+  </section>
+
+  <aside class="sidebar">
+
+    <section>
+      <h2 class="section-title">Overall progress</h2>
+
+      <div class="big" id="total"></div>
+      <div class="meter" id="meter"></div>
+      <div class="stat-line" id="counts"></div>
+    </section>
+
+    <section>
+      <h2 class="section-title">Stances</h2>
+      <div id="stanceStats"></div>
+    </section>
+
+    <section class="detail">
+      <h2 class="section-title">Selected trick</h2>
+
+      <h3 id="detailName">Explore the tree</h3>
+
+      <p id="detailParts">
+        Hover or select any trick variation.
+      </p>
+
+      <p id="detailMeta"></p>
+
+      <div class="state-buttons">
+        <button class="nooby" data-state="0">Nooby</button>
+        <button class="wonky" data-state="1">Wonky</button>
+        <button class="solid" data-state="2">Solid</button>
+      </div>
+    </section>
+
+    <div class="help">
+      <strong>F</strong> — Frontside<br>
+      <strong>B</strong> — Backside<br>
+      <strong>K</strong> — Kickflip<br>
+      <strong>H</strong> — Heelflip<br><br>
+
+      Click a slice to cycle progress.<br>
+      Hover for trick details.<br>
+      Scroll to zoom. Drag to pan.<br>
+      On touchscreens, tap and select a state.
+    </div>
+
+    <div id="notice" class="notice" role="status"></div>
+
+  </aside>
+
+</main>
+
+<script>
+"use strict";
+
+/* =========================================
+   CONFIGURATION
+========================================= */
+
+const $ = id => document.getElementById(id);
+
+const NS = "http://www.w3.org/2000/svg";
+const svg = $("tree");
+const scene = $("scene");
+const guides = $("guides");
+
+const STORAGE_KEY = "skatetree-progress-v1";
+
+const STATES = ["Nooby", "Wonky", "Solid"];
+const MARKS = ["·", "~", "✓"];
+
+const FILLS = [
+  "var(--nooby)",
+  "var(--wonky)",
+  "var(--solid)"
+];
+
+/*
+  Each stance occupies exactly one quadrant.
+  All positions are generated through rotation.
+*/
+
+const STANCES = [
+  ["regular", "Regular", -135],
+  ["fakie",   "Fakie",    -45],
+  ["switch",  "Switch",    45],
+  ["nollie",  "Nollie",   135]
+];
+
+/*
+  Exact radial distances.
+
+  Each layer is 170 units farther out.
+  All nodes in a layer share the same radius
+  from the center, irrespective of angle.
+*/
+
+const DISTANCES = [100, 270, 440, 610];
+
+const COMPONENTS = [
+  {
+    id: "sh",
+    color: "#376fae",
+    values: [
+      ["fs", "F", "FS shove-it"],
+      ["bs", "B", "BS shove-it"]
+    ]
+  },
+  {
+    id: "bv",
+    color: "#9258a7",
+    values: [
+      ["fs", "F", "FS body varial"],
+      ["bs", "B", "BS body varial"]
+    ]
+  },
+  {
+    id: "fl",
+    color: "#b45432",
+    values: [
+      ["kick", "K", "Kickflip"],
+      ["heel", "H", "Heelflip"]
+    ]
+  }
+];
+
+/*
+  Angular offsets determine positions within
+  a stance's quadrant.
+
+  Circle sizes depend on variation count.
+  Positions and sizes never change on hover.
+*/
+
+const FAMILIES = [
+  {
+    id: "ollie",
+    mask: 0,
+    label: "Ollie",
+    layer: 0,
+    offset: 0,
+    r: 25
+  },
+  {
+    id: "shove",
+    mask: 1,
+    label: "Shove",
+    layer: 1,
+    offset: -27,
+    r: 37
+  },
+  {
+    id: "bodyvarial",
+    mask: 2,
+    label: "Body varial",
+    layer: 1,
+    offset: 0,
+    r: 37
+  },
+  {
+    id: "flip",
+    mask: 4,
+    label: "Flip",
+    layer: 1,
+    offset: 27,
+    r: 37
+  },
+  {
+    id: "shove_bodyvarial",
+    mask: 3,
+    label: "Sh + BV",
+    layer: 2,
+    offset: -27,
+    r: 45
+  },
+  {
+    id: "shove_flip",
+    mask: 5,
+    label: "Sh + Flip",
+    layer: 2,
+    offset: 0,
+    r: 45
+  },
+  {
+    id: "bodyvarial_flip",
+    mask: 6,
+    label: "BV + Flip",
+    layer: 2,
+    offset: 27,
+    r: 45
+  },
+  {
+    id: "shove_bodyvarial_flip",
+    mask: 7,
+    label: "Sh + BV + Flip",
+    layer: 3,
+    offset: 0,
+    r: 57
+  }
+];
+
+const nodes = [];
+const edges = [];
+const variants = new Map();
+const stanceGroups = new Map();
+
+let selected = null;
+let hovered = null;
+let focusMode = "all";
+let progress = {};
+
+const DEFAULT_VIEW = {
+  x: -600,
+  y: -600,
+  w: 1200,
+  h: 1200
+};
+
+let view = { ...DEFAULT_VIEW };
+
+/* =========================================
+   SVG HELPERS
+========================================= */
+
+function el(tag, attrs = {}, parent) {
+  const element = document.createElementNS(NS, tag);
+
+  for (const [key, value] of Object.entries(attrs)) {
+    element.setAttribute(key, value);
+  }
+
+  if (parent) parent.append(element);
+
+  return element;
+}
+
+function text(parent, x, y, content, cls, attrs = {}) {
+  const t = el("text", {
+    x,
+    y,
+    class: cls,
+    ...attrs
+  }, parent);
+
+  t.textContent = content;
+
+  return t;
+}
+
+function radians(degrees) {
+  return degrees * Math.PI / 180;
+}
+
+function polar(radius, angle) {
+  return [
+    radius * Math.cos(angle),
+    radius * Math.sin(angle)
+  ];
+}
+
+function arc(radius, start, end) {
+  const a = polar(radius, start);
+  const b = polar(radius, end);
+  const large = end - start > Math.PI ? 1 : 0;
+
+  return `
+    M ${a.join(" ")}
+    A ${radius} ${radius} 0 ${large} 1 ${b.join(" ")}
+  `;
+}
+
+function wedge(radius, start, end) {
+  const a = polar(radius, start);
+  const b = polar(radius, end);
+  const large = end - start > Math.PI ? 1 : 0;
+
+  return `
+    M 0 0
+    L ${a.join(" ")}
+    A ${radius} ${radius} 0 ${large} 1 ${b.join(" ")}
+    Z
+  `;
+}
+
+/* =========================================
+   TRICK GENERATION
+========================================= */
+
+function makeVariants(mask) {
+  let list = [{
+    parts: {},
+    code: "",
+    names: [],
+    ids: []
+  }];
+
+  COMPONENTS.forEach((component, i) => {
+    if (!(mask & (1 << i))) return;
+
+    list = list.flatMap(variant =>
+      component.values.map(([id, code, name]) => ({
+        parts: {
+          ...variant.parts,
+          [component.id]: id
+        },
+
+        code: variant.code + code,
+        names: [...variant.names, name],
+        ids: [...variant.ids, id]
+      }))
+    );
+  });
+
+  return list;
+}
+
+function popName(stance) {
+  return {
+    regular: "Ollie",
+    fakie: "Fakie ollie",
+    switch: "Switch ollie",
+    nollie: "Nollie"
+  }[stance];
+}
+
+function trickName(v) {
+  if (!v.node.mask) {
+    return popName(v.node.stance);
+  }
+
+  const p = v.parts;
+  let name = v.names.join(" + ");
+
+  if (v.node.mask === 5) {
+    if (p.sh === "bs" && p.fl === "kick") {
+      name = "Varial kickflip";
+    } else if (p.sh === "fs" && p.fl === "heel") {
+      name = "Varial heelflip";
+    } else if (p.sh === "fs" && p.fl === "kick") {
+      name = "Hardflip";
+    } else {
+      name = "Inward heelflip";
+    }
+  }
+
+  const prefix = v.node.stance === "regular"
+    ? ""
+    : v.node.stanceLabel + " ";
+
+  return prefix + name;
+}
+
+for (const [stance, stanceLabel, angle] of STANCES) {
+  for (const family of FAMILIES) {
+
+    const radius = DISTANCES[family.layer];
+
+    const [x, y] = polar(
+      radius,
+      radians(angle + family.offset)
+    );
+
+    const node = {
+      ...family,
+      x,
+      y,
+      stance,
+      stanceLabel,
+      angle,
+      key: stance + ":" + family.id,
+      variants: []
+    };
+
+    node.variants = makeVariants(family.mask).map(v => {
+      const id = [
+        stance,
+        family.id,
+        v.ids.join("_") || "base"
+      ].join("|");
+
+      const result = {
+        ...v,
+        id,
+        node
+      };
+
+      variants.set(id, result);
+
+      return result;
+    });
+
+    nodes.push(node);
+  }
+}
+
+/* =========================================
+   PERSISTENCE
+========================================= */
+
+function clean(data) {
+  if (
+    !data ||
+    typeof data !== "object" ||
+    Array.isArray(data)
+  ) {
+    throw new Error("Invalid progress data");
+  }
+
+  const result = {};
+
+  for (const [id, value] of Object.entries(data)) {
+    if (
+      variants.has(id) &&
+      Number.isInteger(value) &&
+      value >= 0 &&
+      value <= 2
+    ) {
+      result[id] = value;
+    }
+  }
+
+  return result;
+}
+
+try {
+  progress = clean(
+    JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}")
+  );
+} catch {
+  progress = {};
+}
+
+function save() {
+  try {
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify(progress)
+    );
+
+    $("notice").textContent = "";
+  } catch {
+    $("notice").textContent =
+      "Local storage unavailable. Export to save progress.";
+  }
+}
+
+function state(v) {
+  return progress[v.id] || 0;
+}
+
+/* =========================================
+   GUIDES AND STANCE REGIONS
+========================================= */
+
+/*
+  Concentric guides are clipped naturally by
+  the viewport. They indicate equal difficulty.
+*/
+
+for (const radius of DISTANCES) {
+  el("circle", {
+    cx: 0,
+    cy: 0,
+    r: radius,
+    class: "guide"
+  }, guides);
+}
+
+el("line", {
+  x1: -570,
+  y1: 0,
+  x2: 570,
+  y2: 0,
+  class: "region-divider"
+}, guides);
+
+el("line", {
+  x1: 0,
+  y1: -570,
+  x2: 0,
+  y2: 570,
+  class: "region-divider"
+}, guides);
+
+/* =========================================
+   CONNECTIONS
+========================================= */
+
+function makeEdge(parent, a, b) {
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const distance = Math.hypot(dx, dy);
+
+  const start = (a.r || 0) + 7;
+  const end = (b.r || 0) + 7;
+
+  const line = el("line", {
+    x1: a.x + dx / distance * start,
+    y1: a.y + dy / distance * start,
+    x2: b.x - dx / distance * end,
+    y2: b.y - dy / distance * end,
+    class: "edge"
+  }, parent);
+
+  edges.push({
+    a,
+    b,
+    el: line,
+    stance: b.stance
+  });
+}
+
+/* =========================================
+   RENDER STANCES
+========================================= */
+
+for (const [stance, stanceLabel, angle] of STANCES) {
+  const group = el("g", {}, scene);
+
+  stanceGroups.set(stance, group);
+
+  const stanceNodes = nodes.filter(
+    n => n.stance === stance
+  );
+
+  const edgeGroup = el("g", {}, group);
+
+  for (const n of stanceNodes) {
+    if (n.mask === 0) {
+      makeEdge(edgeGroup, {
+        x: 0,
+        y: 0,
+        r: 30,
+        mask: -1
+      }, n);
+
+      continue;
+    }
+
+    for (const p of stanceNodes) {
+      const isSubset = (p.mask & n.mask) === p.mask;
+      const difference = n.mask ^ p.mask;
+
+      if (
+        isSubset &&
+        [1, 2, 4].includes(difference)
+      ) {
+        makeEdge(edgeGroup, p, n);
+      }
+    }
+  }
+
+  for (const n of stanceNodes) {
+    renderNode(group, n);
+  }
+
+  /*
+    Fixed stance-region headings.
+    Top regions are labelled above their trees,
+    bottom regions below their trees.
+  */
+
+  const [dx, dy] = polar(1, radians(angle));
+
+  const lx = Math.sign(dx) * 425;
+  const ly = dy < 0 ? -550 : 550;
+
+  text(
+    group,
+    lx,
+    ly,
+    stanceLabel.toUpperCase(),
+    "stance-label"
+  );
+
+  group.statLabel = text(
+    group,
+    lx,
+    ly + 27,
+    "",
+    "stance-stat"
+  );
+}
+
+/* =========================================
+   RENDER CIRCULAR SKILL NODES
+========================================= */
+
+function renderNode(parent, n) {
+  const group = el("g", {
+    class: "family",
+    transform: `translate(${n.x} ${n.y})`
+  }, parent);
+
+  n.el = group;
+
+  const count = n.variants.length;
+  const start = -Math.PI / 2;
+  const step = 2 * Math.PI / count;
+
+  for (let i = 0; i < count; i++) {
+    const v = n.variants[i];
+
+    const a = start + i * step;
+    const b = a + step;
+
+    /*
+      A single variation uses a real circle.
+      Multi-variation nodes use SVG pie slices.
+    */
+
+    v.el = count === 1
+      ? el("circle", {
+          r: n.r,
+          class: "wedge",
+          tabindex: 0,
+          role: "button"
+        }, group)
+      : el("path", {
+          d: wedge(n.r, a, b),
+          class: "wedge",
+          tabindex: 0,
+          role: "button"
+        }, group);
+
+    v.el.dataset.id = v.id;
+
+    const [tx, ty] = count === 1
+      ? [0, 0]
+      : polar(
+          n.r * (count === 2 ? .54 : .69),
+          (a + b) / 2
+        );
+
+    v.label = text(
+      group,
+      tx,
+      ty,
+      "",
+      "wedge-label",
+      {
+        "font-size": count === 8
+          ? 14
+          : count === 4
+            ? 17
+            : 22
+      }
+    );
+
+    if (count > 1) {
+      const [mx, my] = polar(
+        n.r * .32,
+        (a + b) / 2
+      );
+
+      v.mark = text(
+        group,
+        mx,
+        my,
+        "",
+        "wedge-label",
+        {
+          "font-size": count === 8 ? 10 : 13
+        }
+      );
+    }
+
+    wireVariant(v);
+    refresh(v);
+  }
+
+  /*
+    Outer ring communicates trick composition.
+    Slice fill communicates progress.
+  */
+
+  const components = COMPONENTS.filter(
+    (_, i) => n.mask & (1 << i)
+  );
+
+  if (components.length <= 1) {
+    el("circle", {
+      r: n.r + 4,
+      class: "ring",
+      stroke: components[0]?.color || "#66786d"
+    }, group);
+  } else {
+    components.forEach((c, i) => {
+      const step = 2 * Math.PI / components.length;
+
+      el("path", {
+        d: arc(
+          n.r + 4,
+          -Math.PI / 2 + i * step + .025,
+          -Math.PI / 2 + (i + 1) * step - .025
+        ),
+        stroke: c.color,
+        class: "ring"
+      }, group);
+    });
+  }
+
+  /*
+    Every label is always directly below its
+    own circle. No automatic repositioning.
+  */
+
+  const label = n.mask
+    ? n.label
+    : n.stance === "nollie"
+      ? "Nollie"
+      : "Ollie";
+
+  text(
+    group,
+    0,
+    n.r + 29,
+    label,
+    "family-label"
+  );
+}
+
+/* Central hub */
+
+const hub = el("g", {}, scene);
+
+el("circle", {
+  r: 30,
+  fill: "#fffefa",
+  stroke: "#829388",
+  "stroke-width": 2
+}, hub);
+
+text(
+  hub,
+  0,
+  6,
+  "SKATE",
+  "center-label"
+);
+
+/* =========================================
+   HOVER AND SELECTION
+========================================= */
+
+function wireVariant(v) {
+  v.el.addEventListener("pointerenter", e => {
+    if (e.pointerType === "touch") return;
+
+    hovered = v;
+
+    inspect(v);
+    highlight(v);
+  });
+
+  v.el.addEventListener("pointerleave", () => {
+    hovered = null;
+
+    inspect(selected);
+    highlight(selected);
+  });
+
+  v.el.addEventListener("focus", () => {
+    hovered = v;
+
+    inspect(v);
+    highlight(v);
+  });
+
+  v.el.addEventListener("blur", () => {
+    hovered = null;
+
+    inspect(selected);
+    highlight(selected);
+  });
+
+  v.el.addEventListener("click", e => {
+    if (suppressClick) return;
+
+    selected = v;
+
+    const touch =
+      e.pointerType === "touch" ||
+      matchMedia("(pointer: coarse)").matches;
+
+    if (touch) {
+      inspect(v);
+      highlight(v);
+    } else {
+      setState(v, (state(v) + 1) % 3);
+    }
+  });
+
+  v.el.addEventListener("keydown", e => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+
+      selected = v;
+      setState(v, (state(v) + 1) % 3);
+    }
+  });
+}
+
+/*
+  Highlight exact matching component variations.
+
+  No opacity changes.
+  No stroke-width changes.
+  No scale changes.
+  No repositioning.
+*/
+
+function subset(a, b) {
+  return Object.entries(a.parts).every(
+    ([key, value]) => b.parts[key] === value
+  );
+}
+
+function highlight(v) {
+  for (const w of variants.values()) {
+    const sameStance =
+      v && w.node.stance === v.node.stance;
+
+    const related = sameStance && (
+      subset(w, v) || subset(v, w)
+    );
+
+    w.el.classList.toggle(
+      "related",
+      Boolean(related && w !== v)
+    );
+
+    w.el.classList.toggle("active", w === v);
+  }
+
+  for (const edge of edges) {
+    let match = false;
+
+    if (v && edge.stance === v.node.stance) {
+      if (edge.a.mask === -1) {
+        match = true;
+      } else {
+        const mask = v.node.mask;
+
+        const simpler =
+          (edge.a.mask & mask) === edge.a.mask &&
+          (edge.b.mask & mask) === edge.b.mask;
+
+        const moreComplex =
+          (edge.a.mask & mask) === mask &&
+          (edge.b.mask & mask) === mask;
+
+        match = simpler || moreComplex;
+      }
+    }
+
+    edge.el.classList.toggle("active", match);
+  }
+}
+
+/* =========================================
+   PROGRESS STATES
+========================================= */
+
+function refresh(v) {
+  const s = state(v);
+
+  v.el.setAttribute("fill", FILLS[s]);
+
+  v.el.setAttribute(
+    "aria-label",
+    `${trickName(v)}, ${STATES[s]}`
+  );
+
+  v.label.textContent = v.code || MARKS[s];
+
+  v.label.classList.toggle("solid", s === 2);
+
+  if (v.mark) {
+    v.mark.textContent = s ? MARKS[s] : "";
+    v.mark.classList.toggle("solid", s === 2);
+  }
+}
+
+function setState(v, value) {
+  if (value === 0) {
+    delete progress[v.id];
+  } else {
+    progress[v.id] = value;
+  }
+
+  selected = v;
+
+  save();
+  refresh(v);
+  stats();
+  inspect(v);
+  highlight(v);
+}
+
+/* =========================================
+   FIXED INSPECTOR
+========================================= */
+
+let inspected = null;
+
+function inspect(v) {
+  inspected = v;
+
+  $("detailName").textContent = v
+    ? trickName(v)
+    : "Explore the tree";
+
+  $("detailParts").textContent = v
+    ? v.names.join(" · ") || "Foundation"
+    : "Hover or select any trick variation.";
+
+  $("detailMeta").textContent = v
+    ? `${v.node.stanceLabel} · Layer ${v.node.layer} · ${STATES[state(v)]}`
+    : "Four stances · Four difficulty layers";
+
+  document.querySelectorAll("[data-state]").forEach(b => {
+    const value = Number(b.dataset.state);
+
+    b.disabled = !v;
+
+    b.setAttribute(
+      "aria-pressed",
+      Boolean(v && state(v) === value)
+    );
+  });
+}
+
+document.querySelectorAll("[data-state]").forEach(b => {
+  b.addEventListener("click", () => {
+    const v = selected || inspected;
+
+    if (v) {
+      setState(v, Number(b.dataset.state));
+    }
+  });
+});
+
+/* =========================================
+   STATISTICS
+========================================= */
+
+function counts(list) {
+  const result = [0, 0, 0];
+
+  for (const v of list) {
+    result[state(v)]++;
+  }
+
+  return result;
+}
+
+function meter(c) {
+  const total = c.reduce((a, b) => a + b, 0);
+
+  return `
+    <span class="s"
+          style="width:${100 * c[2] / total}%">
+    </span>
+    <span class="w"
+          style="width:${100 * c[1] / total}%">
+    </span>
+  `;
+}
+
+function stats() {
+  const c = counts(variants.values());
+
+  $("total").innerHTML =
+    `${c[2]}<small> / ${variants.size} solid</small>`;
+
+  $("meter").innerHTML = meter(c);
+
+  $("counts").textContent =
+    `${c[1]} wonky · ${c[0]} nooby`;
+
+  $("stanceStats").replaceChildren();
+
+  for (const [id, name] of STANCES) {
+    const stanceVariants = [...variants.values()]
+      .filter(v => v.node.stance === id);
+
+    const sc = counts(stanceVariants);
+
+    const row = document.createElement("div");
+
+    row.className = "stance-row";
+
+    row.innerHTML = `
+      <span>${name}</span>
+      <div class="meter">${meter(sc)}</div>
+      <span>${sc[2]}/27</span>
+    `;
+
+    $("stanceStats").append(row);
+
+    stanceGroups.get(id).statLabel.textContent =
+      `${sc[2]}/27 solid · ${sc[1]} wonky`;
+  }
+}
+
+/* =========================================
+   VIEW, ZOOM AND STANCE ISOLATION
+========================================= */
+
+function applyView() {
+  svg.setAttribute(
+    "viewBox",
+    `${view.x} ${view.y} ${view.w} ${view.h}`
+  );
+}
+
+function fit() {
+  if (focusMode === "all") {
+    view = { ...DEFAULT_VIEW };
+  } else {
+    const group = stanceGroups.get(focusMode);
+    const b = group.getBBox();
+    const pad = 30;
+
+    view = {
+      x: b.x - pad,
+      y: b.y - pad,
+      w: b.width + pad * 2,
+      h: b.height + pad * 2
+    };
+  }
+
+  applyView();
+}
+
+function point(x, y) {
+  return new DOMPoint(x, y)
+    .matrixTransform(svg.getScreenCTM().inverse());
+}
+
+function zoom(factor, x, y) {
+  const p = x == null
+    ? {
+        x: view.x + view.w / 2,
+        y: view.y + view.h / 2
+      }
+    : point(x, y);
+
+  if (
+    view.w * factor < 120 ||
+    view.w * factor > 2400
+  ) {
+    return;
+  }
+
+  view.x = p.x + (view.x - p.x) * factor;
+  view.y = p.y + (view.y - p.y) * factor;
+  view.w *= factor;
+  view.h *= factor;
+
+  applyView();
+}
+
+function changeFocus(stance) {
+  focusMode = stance;
+
+  for (const [id, group] of stanceGroups) {
+    group.style.display =
+      stance === "all" || stance === id
+        ? ""
+        : "none";
+  }
+
+  hub.style.display =
+    stance === "all" ? "" : "none";
+
+  guides.style.display =
+    stance === "all" ? "" : "none";
+
+  selected = null;
+  hovered = null;
+
+  inspect(null);
+  highlight(null);
+  fit();
+}
+
+$("stance").addEventListener("change", e => {
+  changeFocus(e.target.value);
+});
+
+$("fit").onclick = fit;
+$("plus").onclick = () => zoom(.8);
+$("minus").onclick = () => zoom(1.25);
+
+/* =========================================
+   PAN AND PINCH
+========================================= */
+
+let drag = null;
+let pinch = null;
+let suppressClick = false;
+
+const pointers = new Map();
+
+svg.addEventListener("wheel", e => {
+  e.preventDefault();
+
+  zoom(
+    Math.exp(e.deltaY * .0014),
+    e.clientX,
+    e.clientY
+  );
+}, { passive: false });
+
+svg.addEventListener("pointerdown", e => {
+  if (!pointers.size) {
+    suppressClick = false;
+  }
+
+  pointers.set(e.pointerId, {
+    x: e.clientX,
+    y: e.clientY
+  });
+
+  if (pointers.size === 2) {
+    const [a, b] = [...pointers.values()];
+
+    pinch = {
+      distance: Math.hypot(a.x - b.x, a.y - b.y)
+    };
+
+    drag = null;
+    suppressClick = true;
+
+    for (const id of pointers.keys()) {
+      svg.setPointerCapture(id);
+    }
+
+    return;
+  }
+
+  if (e.target.closest(".wedge")) return;
+
+  drag = {
+    id: e.pointerId,
+    x: e.clientX,
+    y: e.clientY
+  };
+
+  svg.setPointerCapture(e.pointerId);
+});
+
+svg.addEventListener("pointermove", e => {
+  if (!pointers.has(e.pointerId)) return;
+
+  pointers.set(e.pointerId, {
+    x: e.clientX,
+    y: e.clientY
+  });
+
+  if (pinch && pointers.size === 2) {
+    const [a, b] = [...pointers.values()];
+
+    const distance = Math.hypot(
+      a.x - b.x,
+      a.y - b.y
+    );
+
+    if (distance > 0 && pinch.distance > 0) {
+      zoom(
+        pinch.distance / distance,
+        (a.x + b.x) / 2,
+        (a.y + b.y) / 2
+      );
+    }
+
+    pinch.distance = distance;
+
+    return;
+  }
+
+  if (!drag || drag.id !== e.pointerId) return;
+
+  const a = point(drag.x, drag.y);
+  const b = point(e.clientX, e.clientY);
+
+  view.x += a.x - b.x;
+  view.y += a.y - b.y;
+
+  drag.x = e.clientX;
+  drag.y = e.clientY;
+
+  suppressClick = true;
+
+  applyView();
+});
+
+function endPointer(e) {
+  pointers.delete(e.pointerId);
+
+  if (drag?.id === e.pointerId) {
+    drag = null;
+  }
+
+  if (pointers.size < 2) {
+    pinch = null;
+  }
+}
+
+svg.addEventListener("pointerup", endPointer);
+svg.addEventListener("pointercancel", endPointer);
+
+svg.addEventListener("pointerleave", e => {
+  if (!svg.hasPointerCapture(e.pointerId)) {
+    endPointer(e);
+  }
+});
+
+/* =========================================
+   EXPORT, IMPORT AND RESET
+========================================= */
+
+$("export").onclick = () => {
+  const data = JSON.stringify({
+    version: 1,
+    progress
+  }, null, 2);
+
+  const url = URL.createObjectURL(
+    new Blob([data], {
+      type: "application/json"
+    })
+  );
+
+  const a = document.createElement("a");
+
+  a.href = url;
+  a.download = "skatetree-progress.json";
+  a.click();
+
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+
+$("import").onclick = () => {
+  $("file").click();
+};
+
+$("file").onchange = async e => {
+  try {
+    const file = e.target.files[0];
+
+    if (!file) return;
+
+    const data = JSON.parse(await file.text());
+    const next = clean(data.progress ?? data);
+
+    if (confirm("Replace current progress?")) {
+      progress = next;
+
+      save();
+      variants.forEach(refresh);
+      stats();
+      inspect(selected);
+      highlight(selected);
+    }
+
+  } catch {
+    $("notice").textContent = "Invalid progress file.";
+  } finally {
+    e.target.value = "";
+  }
+};
+
+$("reset").onclick = () => {
+  if (!confirm("Reset all 108 trick variations?")) {
+    return;
+  }
+
+  progress = {};
+
+  save();
+  variants.forEach(refresh);
+  stats();
+  inspect(selected);
+};
+
+/* =========================================
+   INITIALIZATION
+========================================= */
+
+stats();
+inspect(null);
+fit();
+
+console.assert(nodes.length === 32);
+console.assert(variants.size === 108);
+console.assert(edges.length === 52);
+
+</script>
+</body>
+</html>
