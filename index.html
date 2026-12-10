@@ -7,11 +7,11 @@
 
 <style>
 :root {
-  --bg: #f6f5f0;
+  --bg: #f5f5ee;
   --paper: #fffefa;
-  --ink: #202a2a;
-  --muted: #596663;
-  --line: #aab5ac;
+  --ink: #25352e;
+  --muted: #64746a;
+  --border: #cbd3c7;
 
   --sh: #376fae;
   --bv: #9258a7;
@@ -21,286 +21,140 @@
   --wonky: #f2c56b;
   --solid: #357963;
 
-  font: 16px/1.35 system-ui, sans-serif;
+  --ancestor: #345d94;
+  --descendant: #875498;
+  --selected: #203d31;
+
+  font: 14px/1.45 system-ui, sans-serif;
 }
 
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
 
 body {
   margin: 0;
-  background: var(--bg);
   color: var(--ink);
+  background: var(--bg);
 }
 
 button, select {
   font: inherit;
-  font-weight: 700;
+  font-weight: 750;
   color: var(--ink);
   background: var(--paper);
-  border: 1px solid #bec7bd;
-  border-radius: 7px;
-  padding: 7px 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 7px 10px;
   cursor: pointer;
 }
 
-button:hover {
-  background: #e9ece5;
+button:hover, select:hover {
+  background: #e8ede3;
 }
 
 button:focus-visible,
 select:focus-visible {
   outline: 2px solid var(--sh);
-  outline-offset: 3px;
+  outline-offset: 2px;
 }
 
-header {
+button:disabled {
+  cursor: default;
+}
+
+/* =====================================
+   MAIN LAYOUT
+===================================== */
+
+.app {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  height: 100dvh;
+}
+
+.sidebar {
+  padding: 22px 18px;
+  background: var(--paper);
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+  scrollbar-gutter: stable;
   display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 12px;
-  padding: 12px 20px;
-  border-bottom: 1px solid #d5d9d0;
+  flex-direction: column;
+  gap: 20px;
 }
 
-h1 {
+.brand h1 {
   margin: 0;
-  font-size: 30px;
-  font-weight: 900;
-  letter-spacing: -.05em;
-}
-
-.brand {
-  margin-right: auto;
+  font-size: 35px;
+  line-height: 1;
+  font-weight: 950;
+  letter-spacing: -.065em;
 }
 
 .subtitle {
-  font-size: 12px;
-  font-weight: 750;
+  margin-top: 7px;
   color: var(--muted);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .1em;
   text-transform: uppercase;
-  letter-spacing: .08em;
 }
 
-.controls {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-/* Legend */
-
-.legend {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 9px 24px;
-  padding: 9px 20px;
-  border-bottom: 1px solid #d5d9d0;
-  font-size: 13px;
-  font-weight: 750;
-}
-
-.legend-group {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-
-.key {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  white-space: nowrap;
-}
-
-.stripe {
-  width: 18px;
-  height: 6px;
-  border-radius: 3px;
-}
-
-.dot {
-  display: inline-grid;
-  place-items: center;
-  width: 21px;
-  height: 21px;
-  border: 1px solid #aeb8ad;
-  border-radius: 50%;
-  font-weight: 900;
-}
-
-.nooby { background: var(--nooby); }
-.wonky { background: var(--wonky); }
-.solid { background: var(--solid); color: white; }
-
-/* Stable layout */
-
-.layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 240px;
-  height: calc(100dvh - 115px);
-  min-height: 580px;
-}
-
-.stage {
-  position: relative;
-  min-width: 0;
-  min-height: 0;
-  overflow: hidden;
-}
-
-svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  touch-action: none;
-  user-select: none;
-}
-
-/* Static tree geometry */
-
-.guide {
-  fill: none;
-  stroke: #dce1d8;
-  stroke-width: 1.5;
-  stroke-dasharray: 4 9;
-  pointer-events: none;
-}
-
-.region-divider {
-  stroke: #cdd4ca;
-  stroke-width: 1.5;
-  pointer-events: none;
-}
-
-.edge {
-  fill: none;
-  stroke: var(--line);
-  stroke-width: 2;
-  stroke-linecap: round;
-  pointer-events: none;
-}
-
-.edge.active {
-  stroke: #294d3f;
-}
-
-/* No transformations, fading or size changes on hover */
-
-.wedge {
-  stroke: var(--paper);
-  stroke-width: 2;
-  cursor: pointer;
-  outline: none;
-}
-
-.wedge:hover,
-.wedge:focus-visible,
-.wedge.active {
-  stroke: #25352e;
-}
-
-.wedge.related {
-  stroke: #78998a;
-}
-
-.ring {
-  fill: none;
-  stroke-width: 6;
-  pointer-events: none;
-}
-
-.wedge-label {
-  font-weight: 850;
-  text-anchor: middle;
-  dominant-baseline: central;
-  fill: var(--ink);
-  pointer-events: none;
-}
-
-.wedge-label.solid {
-  fill: white;
-}
-
-.family-label {
-  fill: var(--ink);
-  font-size: 25px;
-  font-weight: 850;
-  text-anchor: middle;
-  paint-order: stroke;
-  stroke: var(--bg);
-  stroke-width: 7px;
-  stroke-linejoin: round;
-  pointer-events: none;
-}
-
-.stance-label {
-  font-size: 35px;
-  font-weight: 950;
-  letter-spacing: 3px;
-  fill: var(--ink);
-  text-anchor: middle;
-  pointer-events: none;
-}
-
-.stance-stat {
-  font-size: 19px;
-  font-weight: 750;
-  fill: var(--muted);
-  text-anchor: middle;
-  pointer-events: none;
-}
-
-.center-label {
-  font-size: 17px;
-  font-weight: 900;
-  text-anchor: middle;
-  fill: var(--ink);
-  pointer-events: none;
-}
-
-/* Fixed information panel */
-
-.sidebar {
-  min-width: 0;
-  padding: 20px 16px;
-  border-left: 1px solid #d5d9d0;
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-  overflow-y: auto;
-  scrollbar-gutter: stable;
+.section {
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
 }
 
 .section-title {
-  margin: 0 0 8px;
   color: var(--muted);
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: .1em;
+  margin: 0 0 10px;
+  font-size: 11px;
   font-weight: 850;
+  letter-spacing: .13em;
+  text-transform: uppercase;
 }
 
-.big {
-  font-size: 40px;
-  line-height: 1;
-  font-weight: 900;
+.controls {
+  display: grid;
+  gap: 7px;
+}
+
+.controls select {
+  width: 100%;
+}
+
+.button-row {
+  display: flex;
+  gap: 5px;
+}
+
+.button-row button {
+  flex: 1;
+}
+
+/* =====================================
+   PROGRESS
+===================================== */
+
+.total {
+  font-size: 38px;
+  font-weight: 950;
   letter-spacing: -.06em;
+  line-height: 1;
 }
 
-.big small {
-  font-size: 16px;
+.total small {
+  font-size: 14px;
   color: var(--muted);
   letter-spacing: 0;
 }
 
 .meter {
   display: flex;
-  height: 9px;
   overflow: hidden;
-  border-radius: 9px;
+  height: 8px;
+  border-radius: 20px;
   background: var(--nooby);
   margin: 10px 0;
 }
@@ -310,170 +164,460 @@ svg {
   height: 100%;
 }
 
-.meter .s { background: var(--solid); }
-.meter .w { background: var(--wonky); }
+.meter .solid {
+  background: var(--solid);
+}
+
+.meter .wonky {
+  background: var(--wonky);
+}
 
 .stat-line {
-  font-size: 13px;
-  font-weight: 700;
   color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.stance-stats {
+  display: grid;
+  gap: 10px;
+  margin-top: 16px;
 }
 
 .stance-row {
   display: grid;
-  grid-template-columns: 1fr 65px 42px;
+  grid-template-columns: 1fr 64px 32px;
   align-items: center;
   gap: 8px;
-  padding: 6px 0;
-  font-size: 14px;
-  font-weight: 750;
+  font-size: 13px;
+  font-weight: 800;
 }
 
 .stance-row .meter {
   margin: 0;
-  height: 7px;
+  height: 6px;
 }
 
-.stance-row span:last-child {
+.stance-row > :last-child {
   text-align: right;
 }
 
-/* Inspector never affects tree dimensions */
+/* =====================================
+   FIXED TRICK INSPECTOR
+===================================== */
 
-.detail {
-  border-top: 1px solid #cdd4ca;
-  padding-top: 16px;
-  min-height: 250px;
+.inspector {
+  min-height: 190px;
 }
 
 #detailName {
-  font-size: 22px;
-  font-weight: 850;
+  font-size: 20px;
+  font-weight: 900;
   line-height: 1.15;
-  margin: 0 0 12px;
-  min-height: 52px;
+  margin: 0 0 8px;
+  min-height: 46px;
 }
 
 #detailParts {
-  font-size: 15px;
-  min-height: 62px;
+  font-size: 13px;
+  min-height: 38px;
   margin: 0;
 }
 
 #detailMeta {
-  font-size: 13px;
-  font-weight: 750;
+  margin: 8px 0;
+  min-height: 34px;
+  font-size: 12px;
   color: var(--muted);
-  min-height: 38px;
-  margin: 10px 0;
+  font-weight: 750;
 }
 
 .state-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
 }
 
 .state-buttons button {
-  font-size: 12px;
+  font-size: 11px;
+  padding: 7px 3px;
   border: 2px solid transparent;
-  padding: 6px 8px;
+}
+
+.state-buttons button[data-state="0"] {
+  background: var(--nooby);
+}
+
+.state-buttons button[data-state="1"] {
+  background: var(--wonky);
+}
+
+.state-buttons button[data-state="2"] {
+  background: var(--solid);
+  color: white;
 }
 
 .state-buttons button[aria-pressed="true"] {
   border-color: var(--ink);
 }
 
-.state-buttons button:disabled {
-  cursor: default;
+/* =====================================
+   INDEX / LEGEND
+===================================== */
+
+.legend {
+  display: grid;
+  gap: 8px;
+}
+
+.legend-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.swatch {
+  display: inline-block;
+  width: 18px;
+  height: 5px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.status-dot {
+  display: grid;
+  place-items: center;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.legend-divider {
+  height: 1px;
+  background: var(--border);
+  margin: 3px 0;
+}
+
+.layer-key {
+  display: grid;
+  grid-template-columns: 22px 1fr;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.layer-number {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1px solid #aeb9aa;
+  border-radius: 50%;
+  font-weight: 900;
 }
 
 .help {
-  font-size: 12px;
-  line-height: 1.6;
+  font-size: 11px;
   color: var(--muted);
+  line-height: 1.7;
 }
 
 .notice {
-  font-size: 12px;
   color: #983f25;
+  font-size: 12px;
 }
 
-.zoom {
-  position: absolute;
-  left: 12px;
-  bottom: 12px;
+.data-controls {
+  margin-top: auto;
+}
+
+.data-controls button {
+  font-size: 11px;
+}
+
+/* =====================================
+   SKILLTREE CANVAS
+===================================== */
+
+.stage {
+  min-width: 0;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+#tree {
+  display: block;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+  touch-action: none;
+}
+
+/* Difficulty atmosphere */
+
+.band {
+  stroke: #b3bfae;
+  stroke-width: 2;
+  pointer-events: none;
+}
+
+.orbit {
+  fill: none;
+  stroke: #adb9a9;
+  stroke-width: 1.2;
+  stroke-dasharray: 4 9;
+  pointer-events: none;
+}
+
+.region-axis {
+  stroke: #9faa9d;
+  stroke-width: 1.4;
+  pointer-events: none;
+}
+
+.region-highlight {
+  fill: transparent;
+  stroke: transparent;
+  stroke-width: 2;
+  pointer-events: none;
+}
+
+.region-highlight.active {
+  fill: #698f7520;
+  stroke: #78947d;
+}
+
+.band-title-bg {
+  fill: #f8f8f0;
+  stroke: #c5cec0;
+  stroke-width: 1.5;
+}
+
+.band-title {
+  text-anchor: middle;
+  dominant-baseline: central;
+  font-size: 19px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  fill: #42584a;
+  pointer-events: none;
+}
+
+/* Stance regions */
+
+.stance-heading {
+  text-anchor: middle;
+  font-size: 40px;
+  font-weight: 950;
+  letter-spacing: 4px;
+  fill: var(--ink);
+  pointer-events: none;
+}
+
+.stance-heading.active {
+  fill: #28714e;
+}
+
+.stance-summary {
+  text-anchor: middle;
+  font-size: 20px;
+  font-weight: 750;
+  fill: #52665a;
+  pointer-events: none;
+}
+
+/* Skill dependencies */
+
+.edge {
+  fill: none;
+  stroke: #a7b3a5;
+  stroke-width: 3;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+.edge.branch {
+  stroke: #829785;
+}
+
+.edge.ancestor {
+  stroke: var(--ancestor);
+}
+
+.edge.descendant {
+  stroke: var(--descendant);
+}
+
+/* Individual skill variations */
+
+.wedge {
+  stroke: #fffefa;
+  stroke-width: 2.5;
+  cursor: pointer;
+  outline: none;
+}
+
+.wedge.ancestor {
+  stroke: var(--ancestor);
+}
+
+.wedge.descendant {
+  stroke: var(--descendant);
+}
+
+.wedge.selected,
+.wedge:hover,
+.wedge:focus-visible {
+  stroke: var(--selected);
+}
+
+/*
+  Hover changes colors only.
+  No transforms, transitions, opacity changes,
+  radius changes or layout recalculation.
+*/
+
+.ring {
+  fill: none;
+  stroke-width: 6;
+  pointer-events: none;
+}
+
+.relation-ring {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 3;
+  pointer-events: none;
+}
+
+.relation-ring.ancestor {
+  stroke: var(--ancestor);
+}
+
+.relation-ring.descendant {
+  stroke: var(--descendant);
+}
+
+.relation-ring.selected {
+  stroke: var(--selected);
+}
+
+.slice-code {
+  text-anchor: middle;
+  dominant-baseline: central;
+  fill: var(--ink);
+  font-weight: 900;
+  pointer-events: none;
+}
+
+.slice-code.solid {
+  fill: white;
+}
+
+.family-name {
+  text-anchor: middle;
+  fill: var(--ink);
+  font-size: 27px;
+  font-weight: 900;
+  paint-order: stroke;
+  stroke: #f3f5ec;
+  stroke-width: 7;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.family-name.ancestor {
+  fill: var(--ancestor);
+}
+
+.family-name.descendant {
+  fill: var(--descendant);
+}
+
+.family-name.selected {
+  fill: var(--selected);
+}
+
+.core-label {
+  text-anchor: middle;
+  font-size: 19px;
+  font-weight: 950;
+  fill: var(--ink);
+  pointer-events: none;
+}
+
+/* Floating view controls */
+
+.view-controls {
   display: flex;
   gap: 5px;
+  position: absolute;
+  bottom: 14px;
+  right: 14px;
 }
 
-.zoom button {
-  min-width: 38px;
+.view-controls button {
+  min-width: 40px;
   font-weight: 850;
 }
 
-@media (max-width: 750px) {
-  header {
-    padding: 10px;
-  }
+.map-note {
+  position: absolute;
+  bottom: 14px;
+  left: 18px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+  pointer-events: none;
+}
 
-  h1 {
-    font-size: 25px;
-  }
+/* =====================================
+   RESPONSIVE LAYOUT
+===================================== */
 
-  .controls button,
-  .controls select {
-    font-size: 12px;
-    padding: 6px 8px;
-  }
-
-  .legend {
-    padding: 8px 10px;
-    font-size: 11px;
-    gap: 8px;
-  }
-
-  .legend-group {
-    gap: 8px;
-  }
-
-  .layout {
-    display: flex;
-    flex-direction: column;
-    height: auto;
-    min-height: 0;
-  }
-
-  .stage {
-    height: max(100vw, 440px);
+@media (max-width: 800px) {
+  .app {
+    grid-template-columns: 215px minmax(0, 1fr);
   }
 
   .sidebar {
-    border-left: 0;
-    border-top: 1px solid #d5d9d0;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 16px;
+    padding: 15px 12px;
   }
 
-  .detail, .help, .notice {
-    grid-column: 1 / -1;
+  .brand h1 {
+    font-size: 29px;
+  }
+}
+
+@media (max-width: 600px) {
+  .app {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    min-height: 100dvh;
   }
 
-  .detail {
-    min-height: 180px;
+  .sidebar {
+    max-height: 44dvh;
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+    gap: 14px;
   }
 
-  #detailName {
-    min-height: 28px;
+  .stage {
+    height: 65dvh;
+    min-height: 420px;
   }
 
-  #detailParts {
-    min-height: 24px;
-  }
-
-  #detailMeta {
-    min-height: 22px;
+  .map-note {
+    display: none;
   }
 }
 </style>
@@ -481,146 +625,216 @@ svg {
 
 <body>
 
-<header>
-  <div class="brand">
-    <h1>SkateTree</h1>
-    <div class="subtitle">Flatground progression</div>
-  </div>
+<div class="app">
 
-  <div class="controls">
-    <select id="stance" aria-label="Stance view">
-      <option value="all">All stances</option>
-      <option value="regular">Regular</option>
-      <option value="fakie">Fakie</option>
-      <option value="switch">Switch</option>
-      <option value="nollie">Nollie</option>
-    </select>
-
-    <button id="export">Export</button>
-    <button id="import">Import</button>
-    <button id="reset">Reset</button>
-
-    <input id="file" type="file"
-           accept="application/json" hidden>
-  </div>
-</header>
-
-<div class="legend">
-  <div class="legend-group">
-    <span class="key">
-      <i class="stripe" style="background:var(--sh)"></i>
-      Shove-it
-    </span>
-
-    <span class="key">
-      <i class="stripe" style="background:var(--bv)"></i>
-      Body varial
-    </span>
-
-    <span class="key">
-      <i class="stripe" style="background:var(--fl)"></i>
-      Flip
-    </span>
-  </div>
-
-  <div class="legend-group">
-    <span class="key">
-      <i class="dot nooby">·</i>Nooby
-    </span>
-
-    <span class="key">
-      <i class="dot wonky">~</i>Wonky
-    </span>
-
-    <span class="key">
-      <i class="dot solid">✓</i>Solid
-    </span>
-  </div>
-</div>
-
-<main class="layout">
-
-  <section class="stage">
-    <svg id="tree"
-         viewBox="-600 -600 1200 1200"
-         aria-label="Skateboard skill tree">
-
-      <g id="guides"></g>
-      <g id="scene"></g>
-
-    </svg>
-
-    <div class="zoom">
-      <button id="minus" aria-label="Zoom out">−</button>
-      <button id="plus" aria-label="Zoom in">+</button>
-      <button id="fit">Fit</button>
-    </div>
-  </section>
+  <!-- Entire interface in the left column -->
 
   <aside class="sidebar">
 
-    <section>
-      <h2 class="section-title">Overall progress</h2>
+    <div class="brand">
+      <h1>SkateTree</h1>
+      <div class="subtitle">Flatground progression</div>
+    </div>
 
-      <div class="big" id="total"></div>
+    <div class="controls">
+      <select id="stance" aria-label="Stance view">
+        <option value="all">All stances</option>
+        <option value="regular">Regular</option>
+        <option value="fakie">Fakie</option>
+        <option value="switch">Switch</option>
+        <option value="nollie">Nollie</option>
+      </select>
+    </div>
+
+    <section class="section">
+      <h2 class="section-title">Progress</h2>
+
+      <div class="total" id="total"></div>
       <div class="meter" id="meter"></div>
       <div class="stat-line" id="counts"></div>
+
+      <div class="stance-stats" id="stanceStats"></div>
     </section>
 
-    <section>
-      <h2 class="section-title">Stances</h2>
-      <div id="stanceStats"></div>
-    </section>
-
-    <section class="detail">
-      <h2 class="section-title">Selected trick</h2>
+    <section class="section inspector">
+      <h2 class="section-title">Trick inspector</h2>
 
       <h3 id="detailName">Explore the tree</h3>
 
       <p id="detailParts">
-        Hover or select any trick variation.
+        Hover or select a skill variation.
       </p>
 
       <p id="detailMeta"></p>
 
       <div class="state-buttons">
-        <button class="nooby" data-state="0">Nooby</button>
-        <button class="wonky" data-state="1">Wonky</button>
-        <button class="solid" data-state="2">Solid</button>
+        <button data-state="0">Nooby</button>
+        <button data-state="1">Wonky</button>
+        <button data-state="2">Solid</button>
       </div>
     </section>
 
-    <div class="help">
-      <strong>F</strong> — Frontside<br>
-      <strong>B</strong> — Backside<br>
-      <strong>K</strong> — Kickflip<br>
-      <strong>H</strong> — Heelflip<br><br>
+    <section class="section">
+      <h2 class="section-title">Trick components</h2>
 
-      Click a slice to cycle progress.<br>
-      Hover for trick details.<br>
-      Scroll to zoom. Drag to pan.<br>
-      On touchscreens, tap and select a state.
-    </div>
+      <div class="legend">
+
+        <div class="legend-row">
+          <i class="swatch" style="background:var(--sh)"></i>
+          Shove-it
+        </div>
+
+        <div class="legend-row">
+          <i class="swatch" style="background:var(--bv)"></i>
+          Body varial
+        </div>
+
+        <div class="legend-row">
+          <i class="swatch" style="background:var(--fl)"></i>
+          Flip
+        </div>
+
+        <div class="legend-divider"></div>
+
+        <div class="legend-row">
+          <i class="status-dot" style="background:var(--nooby)">·</i>
+          Nooby
+        </div>
+
+        <div class="legend-row">
+          <i class="status-dot" style="background:var(--wonky)">~</i>
+          Wonky
+        </div>
+
+        <div class="legend-row">
+          <i class="status-dot" style="background:var(--solid);color:white">✓</i>
+          Solid
+        </div>
+
+      </div>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">Difficulty atmosphere</h2>
+
+      <div class="legend">
+
+        <div class="layer-key">
+          <span class="layer-number" style="background:#faf9ef">0</span>
+          Foundation
+        </div>
+
+        <div class="layer-key">
+          <span class="layer-number" style="background:#e8eddf">1</span>
+          Single element
+        </div>
+
+        <div class="layer-key">
+          <span class="layer-number" style="background:#e1e8dc">2</span>
+          Two combined elements
+        </div>
+
+        <div class="layer-key">
+          <span class="layer-number" style="background:#d9e3d8">3</span>
+          Three combined elements
+        </div>
+
+      </div>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">Skill relationships</h2>
+
+      <div class="legend">
+
+        <div class="legend-row">
+          <i class="swatch" style="background:var(--ancestor)"></i>
+          Constituent skills
+        </div>
+
+        <div class="legend-row">
+          <i class="swatch" style="background:var(--descendant)"></i>
+          Possible extensions
+        </div>
+
+      </div>
+
+      <div class="help" style="margin-top:10px">
+        F — Frontside<br>
+        B — Backside<br>
+        K — Kickflip<br>
+        H — Heelflip<br><br>
+        Click to cycle progress.<br>
+        Hover to explore related skills.<br>
+        Scroll to zoom, drag to pan.
+      </div>
+    </section>
+
+    <section class="section data-controls">
+      <h2 class="section-title">Progress data</h2>
+
+      <div class="button-row">
+        <button id="export">Export</button>
+        <button id="import">Import</button>
+        <button id="reset">Reset</button>
+      </div>
+
+      <input id="file"
+             type="file"
+             accept="application/json"
+             hidden>
+    </section>
 
     <div id="notice" class="notice" role="status"></div>
 
   </aside>
 
-</main>
+  <!-- Unobstructed skilltree -->
+
+  <main class="stage">
+
+    <svg id="tree"
+         viewBox="-730 -730 1460 1460"
+         aria-label="Skateboard progression skilltree">
+
+      <g id="atmosphere"></g>
+      <g id="regions"></g>
+      <g id="orbits"></g>
+      <g id="scene"></g>
+      <g id="annotations"></g>
+
+    </svg>
+
+    <div class="map-note">
+      Distance from core = number of combined elements
+    </div>
+
+    <div class="view-controls">
+      <button id="minus" aria-label="Zoom out">−</button>
+      <button id="plus" aria-label="Zoom in">+</button>
+      <button id="fit">Fit</button>
+    </div>
+
+  </main>
+
+</div>
 
 <script>
 "use strict";
 
-/* =========================================
+/* =====================================
    CONFIGURATION
-========================================= */
+===================================== */
 
 const $ = id => document.getElementById(id);
-
 const NS = "http://www.w3.org/2000/svg";
+
 const svg = $("tree");
 const scene = $("scene");
-const guides = $("guides");
+const atmosphere = $("atmosphere");
+const regions = $("regions");
+const orbits = $("orbits");
+const annotations = $("annotations");
 
 const STORAGE_KEY = "skatetree-progress-v1";
 
@@ -633,27 +847,33 @@ const FILLS = [
   "var(--solid)"
 ];
 
-/*
-  Each stance occupies exactly one quadrant.
-  All positions are generated through rotation.
-*/
-
 const STANCES = [
   ["regular", "Regular", -135],
-  ["fakie",   "Fakie",    -45],
-  ["switch",  "Switch",    45],
-  ["nollie",  "Nollie",   135]
+  ["fakie", "Fakie", -45],
+  ["switch", "Switch", 45],
+  ["nollie", "Nollie", 135]
 ];
 
 /*
-  Exact radial distances.
-
-  Each layer is 170 units farther out.
-  All nodes in a layer share the same radius
-  from the center, irrespective of angle.
+  Identical radial distance for every skill
+  within the same complexity layer.
 */
 
-const DISTANCES = [100, 270, 440, 610];
+const DISTANCES = [92, 250, 422, 615];
+
+const BANDS = [
+  { radius: 164, fill: "#faf9ef" },
+  { radius: 336, fill: "#e8eddf" },
+  { radius: 518, fill: "#e1e8dc" },
+  { radius: 707, fill: "#d9e3d8" }
+];
+
+const LAYER_NAMES = [
+  "FOUNDATION",
+  "SINGLE",
+  "DOUBLE",
+  "TRIPLE"
+];
 
 const COMPONENTS = [
   {
@@ -683,11 +903,17 @@ const COMPONENTS = [
 ];
 
 /*
-  Angular offsets determine positions within
-  a stance's quadrant.
+  Family topology:
 
-  Circle sizes depend on variation count.
-  Positions and sizes never change on hover.
+          Ollie
+       /    |    \
+      Sh    BV    Fl
+       \   / \   /
+       ShBV ShFl BVFl
+           \ | /
+         ShBVFl
+
+  Each bit represents one component.
 */
 
 const FAMILIES = [
@@ -697,15 +923,15 @@ const FAMILIES = [
     label: "Ollie",
     layer: 0,
     offset: 0,
-    r: 25
+    r: 27
   },
   {
     id: "shove",
     mask: 1,
-    label: "Shove",
+    label: "Shove-it",
     layer: 1,
-    offset: -27,
-    r: 37
+    offset: -24,
+    r: 40
   },
   {
     id: "bodyvarial",
@@ -713,23 +939,23 @@ const FAMILIES = [
     label: "Body varial",
     layer: 1,
     offset: 0,
-    r: 37
+    r: 40
   },
   {
     id: "flip",
     mask: 4,
     label: "Flip",
     layer: 1,
-    offset: 27,
-    r: 37
+    offset: 24,
+    r: 40
   },
   {
     id: "shove_bodyvarial",
     mask: 3,
     label: "Sh + BV",
     layer: 2,
-    offset: -27,
-    r: 45
+    offset: -24,
+    r: 48
   },
   {
     id: "shove_flip",
@@ -737,15 +963,15 @@ const FAMILIES = [
     label: "Sh + Flip",
     layer: 2,
     offset: 0,
-    r: 45
+    r: 48
   },
   {
     id: "bodyvarial_flip",
     mask: 6,
     label: "BV + Flip",
     layer: 2,
-    offset: 27,
-    r: 45
+    offset: 24,
+    r: 48
   },
   {
     id: "shove_bodyvarial_flip",
@@ -753,7 +979,7 @@ const FAMILIES = [
     label: "Sh + BV + Flip",
     layer: 3,
     offset: 0,
-    r: 57
+    r: 63
   }
 ];
 
@@ -764,28 +990,29 @@ const stanceGroups = new Map();
 
 let selected = null;
 let hovered = null;
+let inspected = null;
 let focusMode = "all";
 let progress = {};
 
 const DEFAULT_VIEW = {
-  x: -600,
-  y: -600,
-  w: 1200,
-  h: 1200
+  x: -730,
+  y: -730,
+  w: 1460,
+  h: 1460
 };
 
 let view = { ...DEFAULT_VIEW };
 
-/* =========================================
-   SVG HELPERS
-========================================= */
+/* =====================================
+   SVG UTILITIES
+===================================== */
 
 function el(tag, attrs = {}, parent) {
   const element = document.createElementNS(NS, tag);
 
-  for (const [key, value] of Object.entries(attrs)) {
+  Object.entries(attrs).forEach(([key, value]) => {
     element.setAttribute(key, value);
-  }
+  });
 
   if (parent) parent.append(element);
 
@@ -794,8 +1021,7 @@ function el(tag, attrs = {}, parent) {
 
 function text(parent, x, y, content, cls, attrs = {}) {
   const t = el("text", {
-    x,
-    y,
+    x, y,
     class: cls,
     ...attrs
   }, parent);
@@ -805,7 +1031,7 @@ function text(parent, x, y, content, cls, attrs = {}) {
   return t;
 }
 
-function radians(degrees) {
+function rad(degrees) {
   return degrees * Math.PI / 180;
 }
 
@@ -823,26 +1049,25 @@ function arc(radius, start, end) {
 
   return `
     M ${a.join(" ")}
-    A ${radius} ${radius} 0 ${large} 1 ${b.join(" ")}
+    A ${radius} ${radius}
+    0 ${large} 1 ${b.join(" ")}
   `;
 }
 
 function wedge(radius, start, end) {
-  const a = polar(radius, start);
-  const b = polar(radius, end);
-  const large = end - start > Math.PI ? 1 : 0;
-
   return `
     M 0 0
-    L ${a.join(" ")}
-    A ${radius} ${radius} 0 ${large} 1 ${b.join(" ")}
+    L ${polar(radius, start).join(" ")}
+    A ${radius} ${radius}
+    0 ${end - start > Math.PI ? 1 : 0} 1
+    ${polar(radius, end).join(" ")}
     Z
   `;
 }
 
-/* =========================================
-   TRICK GENERATION
-========================================= */
+/* =====================================
+   TRICK GRAMMAR
+===================================== */
 
 function makeVariants(mask) {
   let list = [{
@@ -855,16 +1080,15 @@ function makeVariants(mask) {
   COMPONENTS.forEach((component, i) => {
     if (!(mask & (1 << i))) return;
 
-    list = list.flatMap(variant =>
+    list = list.flatMap(v =>
       component.values.map(([id, code, name]) => ({
         parts: {
-          ...variant.parts,
+          ...v.parts,
           [component.id]: id
         },
-
-        code: variant.code + code,
-        names: [...variant.names, name],
-        ids: [...variant.ids, id]
+        code: v.code + code,
+        names: [...v.names, name],
+        ids: [...v.ids, id]
       }))
     );
   });
@@ -872,24 +1096,22 @@ function makeVariants(mask) {
   return list;
 }
 
-function popName(stance) {
-  return {
-    regular: "Ollie",
-    fakie: "Fakie ollie",
-    switch: "Switch ollie",
-    nollie: "Nollie"
-  }[stance];
-}
-
 function trickName(v) {
-  if (!v.node.mask) {
-    return popName(v.node.stance);
+  const n = v.node;
+  const p = v.parts;
+
+  if (!n.mask) {
+    return {
+      regular: "Ollie",
+      fakie: "Fakie ollie",
+      switch: "Switch ollie",
+      nollie: "Nollie"
+    }[n.stance];
   }
 
-  const p = v.parts;
   let name = v.names.join(" + ");
 
-  if (v.node.mask === 5) {
+  if (n.mask === 5) {
     if (p.sh === "bs" && p.fl === "kick") {
       name = "Varial kickflip";
     } else if (p.sh === "fs" && p.fl === "heel") {
@@ -901,27 +1123,22 @@ function trickName(v) {
     }
   }
 
-  const prefix = v.node.stance === "regular"
-    ? ""
-    : v.node.stanceLabel + " ";
-
-  return prefix + name;
+  return n.stance === "regular"
+    ? name
+    : n.stanceLabel + " " + name;
 }
 
 for (const [stance, stanceLabel, angle] of STANCES) {
   for (const family of FAMILIES) {
 
-    const radius = DISTANCES[family.layer];
-
     const [x, y] = polar(
-      radius,
-      radians(angle + family.offset)
+      DISTANCES[family.layer],
+      rad(angle + family.offset)
     );
 
     const node = {
       ...family,
-      x,
-      y,
+      x, y,
       stance,
       stanceLabel,
       angle,
@@ -951,9 +1168,9 @@ for (const [stance, stanceLabel, angle] of STANCES) {
   }
 }
 
-/* =========================================
+/* =====================================
    PERSISTENCE
-========================================= */
+===================================== */
 
 function clean(data) {
   if (
@@ -982,7 +1199,9 @@ function clean(data) {
 
 try {
   progress = clean(
-    JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}")
+    JSON.parse(
+      localStorage.getItem(STORAGE_KEY) || "{}"
+    )
   );
 } catch {
   progress = {};
@@ -998,7 +1217,7 @@ function save() {
     $("notice").textContent = "";
   } catch {
     $("notice").textContent =
-      "Local storage unavailable. Export to save progress.";
+      "Local storage unavailable. Export progress to save.";
   }
 }
 
@@ -1006,57 +1225,116 @@ function state(v) {
   return progress[v.id] || 0;
 }
 
-/* =========================================
-   GUIDES AND STANCE REGIONS
-========================================= */
+/* =====================================
+   ATMOSPHERIC DIFFICULTY BANDS
+===================================== */
 
 /*
-  Concentric guides are clipped naturally by
-  the viewport. They indicate equal difficulty.
+  Draw from outside to inside.
+
+  Each orbit sits centrally within its
+  corresponding difficulty atmosphere.
 */
 
-for (const radius of DISTANCES) {
+for (const band of [...BANDS].reverse()) {
   el("circle", {
-    cx: 0,
-    cy: 0,
-    r: radius,
-    class: "guide"
-  }, guides);
+    r: band.radius,
+    fill: band.fill,
+    class: "band"
+  }, atmosphere);
 }
 
+/* Stance quadrant overlays */
+
+for (const [id, name, angle] of STANCES) {
+  el("path", {
+    d: wedge(
+      707,
+      rad(angle - 45),
+      rad(angle + 45)
+    ),
+    class: "region-highlight",
+    "data-region": id
+  }, regions);
+}
+
+/* Skill orbit guide lines */
+
+for (const distance of DISTANCES) {
+  el("circle", {
+    r: distance,
+    class: "orbit"
+  }, orbits);
+}
+
+/* Quadrant separators */
+
 el("line", {
-  x1: -570,
+  x1: -707,
   y1: 0,
-  x2: 570,
+  x2: 707,
   y2: 0,
-  class: "region-divider"
-}, guides);
+  class: "region-axis"
+}, orbits);
 
 el("line", {
   x1: 0,
-  y1: -570,
+  y1: -707,
   x2: 0,
-  y2: 570,
-  class: "region-divider"
-}, guides);
+  y2: 707,
+  class: "region-axis"
+}, orbits);
 
-/* =========================================
-   CONNECTIONS
-========================================= */
+/* Band labels on the vertical meridian */
+
+const bandLabelPositions = [-130, -250, -422, -615];
+
+LAYER_NAMES.forEach((name, i) => {
+  const y = bandLabelPositions[i];
+  const width = i === 0 ? 138 : 116;
+
+  const g = el("g", {
+    transform: `translate(0 ${y})`
+  }, annotations);
+
+  el("rect", {
+    x: -width / 2,
+    y: -15,
+    width,
+    height: 30,
+    rx: 5,
+    class: "band-title-bg"
+  }, g);
+
+  text(
+    g,
+    0,
+    0,
+    `${i} · ${name}`,
+    "band-title",
+    {
+      "font-size": i === 0 ? 15 : 19
+    }
+  );
+});
+
+/* =====================================
+   DEPENDENCY EDGES
+===================================== */
 
 function makeEdge(parent, a, b) {
   const dx = b.x - a.x;
   const dy = b.y - a.y;
-  const distance = Math.hypot(dx, dy);
+  const length = Math.hypot(dx, dy);
 
-  const start = (a.r || 0) + 7;
-  const end = (b.r || 0) + 7;
+  const start = (a.r || 0) + 10;
+  const end = (b.r || 0) + 10;
 
   const line = el("line", {
-    x1: a.x + dx / distance * start,
-    y1: a.y + dy / distance * start,
-    x2: b.x - dx / distance * end,
-    y2: b.y - dy / distance * end,
+    x1: a.x + dx / length * start,
+    y1: a.y + dy / length * start,
+    x2: b.x - dx / length * end,
+    y2: b.y - dy / length * end,
     class: "edge"
   }, parent);
 
@@ -1068,126 +1346,120 @@ function makeEdge(parent, a, b) {
   });
 }
 
-/* =========================================
-   RENDER STANCES
-========================================= */
+function isMaskSubset(a, b) {
+  return (a & b) === a;
+}
+
+/* =====================================
+   STANCE GROUPS
+===================================== */
 
 for (const [stance, stanceLabel, angle] of STANCES) {
+
   const group = el("g", {}, scene);
 
   stanceGroups.set(stance, group);
 
-  const stanceNodes = nodes.filter(
+  const localNodes = nodes.filter(
     n => n.stance === stance
   );
 
-  const edgeGroup = el("g", {}, group);
+  const edgeLayer = el("g", {}, group);
 
-  for (const n of stanceNodes) {
+  for (const n of localNodes) {
+
     if (n.mask === 0) {
-      makeEdge(edgeGroup, {
+      makeEdge(edgeLayer, {
         x: 0,
         y: 0,
-        r: 30,
+        r: 32,
         mask: -1
       }, n);
 
       continue;
     }
 
-    for (const p of stanceNodes) {
-      const isSubset = (p.mask & n.mask) === p.mask;
-      const difference = n.mask ^ p.mask;
-
+    for (const p of localNodes) {
       if (
-        isSubset &&
-        [1, 2, 4].includes(difference)
+        isMaskSubset(p.mask, n.mask) &&
+        [1, 2, 4].includes(n.mask ^ p.mask)
       ) {
-        makeEdge(edgeGroup, p, n);
+        makeEdge(edgeLayer, p, n);
       }
     }
   }
 
-  for (const n of stanceNodes) {
-    renderNode(group, n);
-  }
+  localNodes.forEach(n => renderNode(group, n));
 
   /*
-    Fixed stance-region headings.
-    Top regions are labelled above their trees,
-    bottom regions below their trees.
+    Stance headings occupy the outer corners.
+    They never move when inspecting skills.
   */
 
-  const [dx, dy] = polar(1, radians(angle));
+  const [dx, dy] = polar(1, rad(angle));
 
-  const lx = Math.sign(dx) * 425;
-  const ly = dy < 0 ? -550 : 550;
+  const x = Math.sign(dx) * 535;
+  const y = dy < 0 ? -615 : 615;
 
-  text(
+  group.heading = text(
     group,
-    lx,
-    ly,
+    x,
+    y,
     stanceLabel.toUpperCase(),
-    "stance-label"
+    "stance-heading"
   );
 
-  group.statLabel = text(
+  group.summary = text(
     group,
-    lx,
-    ly + 27,
+    x,
+    y + 32,
     "",
-    "stance-stat"
+    "stance-summary"
   );
 }
 
-/* =========================================
-   RENDER CIRCULAR SKILL NODES
-========================================= */
+/* =====================================
+   CIRCULAR SKILL NODES
+===================================== */
 
 function renderNode(parent, n) {
   const group = el("g", {
-    class: "family",
     transform: `translate(${n.x} ${n.y})`
   }, parent);
 
   n.el = group;
 
   const count = n.variants.length;
+  const step = Math.PI * 2 / count;
   const start = -Math.PI / 2;
-  const step = 2 * Math.PI / count;
 
-  for (let i = 0; i < count; i++) {
-    const v = n.variants[i];
-
+  n.variants.forEach((v, i) => {
     const a = start + i * step;
     const b = a + step;
-
-    /*
-      A single variation uses a real circle.
-      Multi-variation nodes use SVG pie slices.
-    */
 
     v.el = count === 1
       ? el("circle", {
           r: n.r,
           class: "wedge",
-          tabindex: 0,
-          role: "button"
+          role: "button",
+          tabindex: 0
         }, group)
       : el("path", {
           d: wedge(n.r, a, b),
           class: "wedge",
-          tabindex: 0,
-          role: "button"
+          role: "button",
+          tabindex: 0
         }, group);
 
     v.el.dataset.id = v.id;
+
+    const mid = (a + b) / 2;
 
     const [tx, ty] = count === 1
       ? [0, 0]
       : polar(
           n.r * (count === 2 ? .54 : .69),
-          (a + b) / 2
+          mid
         );
 
     v.label = text(
@@ -1195,98 +1467,110 @@ function renderNode(parent, n) {
       tx,
       ty,
       "",
-      "wedge-label",
+      "slice-code",
       {
-        "font-size": count === 8
-          ? 14
-          : count === 4
-            ? 17
-            : 22
+        "font-size":
+          count === 8 ? 15 :
+          count === 4 ? 19 : 23
       }
     );
 
     if (count > 1) {
-      const [mx, my] = polar(
-        n.r * .32,
-        (a + b) / 2
-      );
+      const [mx, my] = polar(n.r * .32, mid);
 
       v.mark = text(
         group,
         mx,
         my,
         "",
-        "wedge-label",
+        "slice-code",
         {
-          "font-size": count === 8 ? 10 : 13
+          "font-size": count === 8 ? 11 : 14
         }
       );
     }
 
     wireVariant(v);
     refresh(v);
-  }
+  });
 
   /*
-    Outer ring communicates trick composition.
-    Slice fill communicates progress.
+    Composition ring.
+    Independent of progress coloring.
   */
 
-  const components = COMPONENTS.filter(
+  const parts = COMPONENTS.filter(
     (_, i) => n.mask & (1 << i)
   );
 
-  if (components.length <= 1) {
+  if (parts.length <= 1) {
+
     el("circle", {
       r: n.r + 4,
-      class: "ring",
-      stroke: components[0]?.color || "#66786d"
+      stroke: parts[0]?.color || "#66786d",
+      class: "ring"
     }, group);
+
   } else {
-    components.forEach((c, i) => {
-      const step = 2 * Math.PI / components.length;
+
+    parts.forEach((p, i) => {
+      const step = Math.PI * 2 / parts.length;
 
       el("path", {
         d: arc(
           n.r + 4,
-          -Math.PI / 2 + i * step + .025,
-          -Math.PI / 2 + (i + 1) * step - .025
+          start + i * step + .025,
+          start + (i + 1) * step - .025
         ),
-        stroke: c.color,
+        stroke: p.color,
         class: "ring"
       }, group);
     });
   }
 
   /*
-    Every label is always directly below its
-    own circle. No automatic repositioning.
+    Permanent additional ring for relationships.
+
+    Always the same geometry.
+    Only its color changes.
   */
 
-  const label = n.mask
-    ? n.label
-    : n.stance === "nollie"
-      ? "Nollie"
-      : "Ollie";
+  n.relationRing = el("circle", {
+    r: n.r + 11,
+    class: "relation-ring"
+  }, group);
 
-  text(
+  /*
+    Fixed bold label beneath the circle.
+  */
+
+  n.labelEl = text(
     group,
     0,
-    n.r + 29,
-    label,
-    "family-label"
+    n.r + 34,
+    n.mask === 0 && n.stance === "nollie"
+      ? "Nollie"
+      : n.label,
+    "family-name"
   );
 }
 
-/* Central hub */
+/* Central foundation hub */
 
 const hub = el("g", {}, scene);
 
 el("circle", {
-  r: 30,
+  r: 32,
   fill: "#fffefa",
-  stroke: "#829388",
-  "stroke-width": 2
+  stroke: "#738779",
+  "stroke-width": 2.5
+}, hub);
+
+el("circle", {
+  r: 24,
+  fill: "none",
+  stroke: "#bdc9b9",
+  "stroke-width": 1.3
 }, hub);
 
 text(
@@ -1294,14 +1578,151 @@ text(
   0,
   6,
   "SKATE",
-  "center-label"
+  "core-label"
 );
 
-/* =========================================
+/* =====================================
+   RELATED SKILL HIGHLIGHTING
+===================================== */
+
+/*
+  For a hovered variation:
+
+  Ancestors:
+    exact subsets of its components.
+
+  Descendants:
+    exact supersets of its components.
+
+  Other variants remain fully visible.
+*/
+
+function isSubset(a, b) {
+  return Object.entries(a.parts).every(
+    ([key, value]) => b.parts[key] === value
+  );
+}
+
+function relationship(v, target) {
+  if (!target) return "";
+
+  if (v.node.stance !== target.node.stance) {
+    return "";
+  }
+
+  if (v === target) return "selected";
+
+  if (isSubset(v, target)) return "ancestor";
+
+  if (isSubset(target, v)) return "descendant";
+
+  return "";
+}
+
+function setRelationClass(element, relation) {
+  element.classList.remove(
+    "ancestor",
+    "descendant",
+    "selected"
+  );
+
+  if (relation) {
+    element.classList.add(relation);
+  }
+}
+
+function highlight(target) {
+
+  /* Highlight the active stance region */
+
+  regions.querySelectorAll("[data-region]").forEach(r => {
+    r.classList.toggle(
+      "active",
+      Boolean(target && r.dataset.region === target.node.stance)
+    );
+  });
+
+  for (const [id, group] of stanceGroups) {
+    group.heading.classList.toggle(
+      "active",
+      Boolean(target && target.node.stance === id)
+    );
+  }
+
+  /* Individual compatible slices */
+
+  for (const v of variants.values()) {
+    setRelationClass(
+      v.el,
+      relationship(v, target)
+    );
+  }
+
+  /* Family rings and labels */
+
+  for (const n of nodes) {
+    let relation = "";
+
+    if (target && n.stance === target.node.stance) {
+      const mask = target.node.mask;
+
+      if (n.mask === mask) {
+        relation = "selected";
+      } else if (isMaskSubset(n.mask, mask)) {
+        relation = "ancestor";
+      } else if (isMaskSubset(mask, n.mask)) {
+        relation = "descendant";
+      }
+    }
+
+    setRelationClass(n.relationRing, relation);
+    setRelationClass(n.labelEl, relation);
+  }
+
+  /* Highlight complete dependency paths */
+
+  for (const edge of edges) {
+    edge.el.classList.remove(
+      "branch",
+      "ancestor",
+      "descendant"
+    );
+
+    if (!target || edge.stance !== target.node.stance) {
+      continue;
+    }
+
+    edge.el.classList.add("branch");
+
+    const mask = target.node.mask;
+
+    if (edge.a.mask === -1) {
+      edge.el.classList.add("ancestor");
+      continue;
+    }
+
+    const upstream =
+      isMaskSubset(edge.a.mask, mask) &&
+      isMaskSubset(edge.b.mask, mask);
+
+    const downstream =
+      isMaskSubset(mask, edge.a.mask) &&
+      isMaskSubset(mask, edge.b.mask);
+
+    if (upstream) {
+      edge.el.classList.add("ancestor");
+    } else if (downstream) {
+      edge.el.classList.add("descendant");
+    }
+  }
+}
+
+/* =====================================
    HOVER AND SELECTION
-========================================= */
+===================================== */
 
 function wireVariant(v) {
+
   v.el.addEventListener("pointerenter", e => {
     if (e.pointerType === "touch") return;
 
@@ -1359,66 +1780,9 @@ function wireVariant(v) {
   });
 }
 
-/*
-  Highlight exact matching component variations.
-
-  No opacity changes.
-  No stroke-width changes.
-  No scale changes.
-  No repositioning.
-*/
-
-function subset(a, b) {
-  return Object.entries(a.parts).every(
-    ([key, value]) => b.parts[key] === value
-  );
-}
-
-function highlight(v) {
-  for (const w of variants.values()) {
-    const sameStance =
-      v && w.node.stance === v.node.stance;
-
-    const related = sameStance && (
-      subset(w, v) || subset(v, w)
-    );
-
-    w.el.classList.toggle(
-      "related",
-      Boolean(related && w !== v)
-    );
-
-    w.el.classList.toggle("active", w === v);
-  }
-
-  for (const edge of edges) {
-    let match = false;
-
-    if (v && edge.stance === v.node.stance) {
-      if (edge.a.mask === -1) {
-        match = true;
-      } else {
-        const mask = v.node.mask;
-
-        const simpler =
-          (edge.a.mask & mask) === edge.a.mask &&
-          (edge.b.mask & mask) === edge.b.mask;
-
-        const moreComplex =
-          (edge.a.mask & mask) === mask &&
-          (edge.b.mask & mask) === mask;
-
-        match = simpler || moreComplex;
-      }
-    }
-
-    edge.el.classList.toggle("active", match);
-  }
-}
-
-/* =========================================
+/* =====================================
    PROGRESS STATES
-========================================= */
+===================================== */
 
 function refresh(v) {
   const s = state(v);
@@ -1456,11 +1820,9 @@ function setState(v, value) {
   highlight(v);
 }
 
-/* =========================================
-   FIXED INSPECTOR
-========================================= */
-
-let inspected = null;
+/* =====================================
+   INSPECTOR
+===================================== */
 
 function inspect(v) {
   inspected = v;
@@ -1471,16 +1833,16 @@ function inspect(v) {
 
   $("detailParts").textContent = v
     ? v.names.join(" · ") || "Foundation"
-    : "Hover or select any trick variation.";
+    : "Hover or select a skill variation.";
 
   $("detailMeta").textContent = v
     ? `${v.node.stanceLabel} · Layer ${v.node.layer} · ${STATES[state(v)]}`
-    : "Four stances · Four difficulty layers";
+    : "Four stances · 108 variations";
 
   document.querySelectorAll("[data-state]").forEach(b => {
     const value = Number(b.dataset.state);
 
-    b.disabled = !v;
+    b.disabled = !v || v !== selected;
 
     b.setAttribute(
       "aria-pressed",
@@ -1491,17 +1853,15 @@ function inspect(v) {
 
 document.querySelectorAll("[data-state]").forEach(b => {
   b.addEventListener("click", () => {
-    const v = selected || inspected;
-
-    if (v) {
-      setState(v, Number(b.dataset.state));
+    if (selected) {
+      setState(selected, Number(b.dataset.state));
     }
   });
 });
 
-/* =========================================
+/* =====================================
    STATISTICS
-========================================= */
+===================================== */
 
 function counts(list) {
   const result = [0, 0, 0];
@@ -1517,10 +1877,10 @@ function meter(c) {
   const total = c.reduce((a, b) => a + b, 0);
 
   return `
-    <span class="s"
+    <span class="solid"
           style="width:${100 * c[2] / total}%">
     </span>
-    <span class="w"
+    <span class="wonky"
           style="width:${100 * c[1] / total}%">
     </span>
   `;
@@ -1540,10 +1900,10 @@ function stats() {
   $("stanceStats").replaceChildren();
 
   for (const [id, name] of STANCES) {
-    const stanceVariants = [...variants.values()]
+    const list = [...variants.values()]
       .filter(v => v.node.stance === id);
 
-    const sc = counts(stanceVariants);
+    const sc = counts(list);
 
     const row = document.createElement("div");
 
@@ -1557,14 +1917,14 @@ function stats() {
 
     $("stanceStats").append(row);
 
-    stanceGroups.get(id).statLabel.textContent =
+    stanceGroups.get(id).summary.textContent =
       `${sc[2]}/27 solid · ${sc[1]} wonky`;
   }
 }
 
-/* =========================================
-   VIEW, ZOOM AND STANCE ISOLATION
-========================================= */
+/* =====================================
+   VIEW CONTROL
+===================================== */
 
 function applyView() {
   svg.setAttribute(
@@ -1579,7 +1939,7 @@ function fit() {
   } else {
     const group = stanceGroups.get(focusMode);
     const b = group.getBBox();
-    const pad = 30;
+    const pad = 35;
 
     view = {
       x: b.x - pad,
@@ -1607,13 +1967,14 @@ function zoom(factor, x, y) {
 
   if (
     view.w * factor < 120 ||
-    view.w * factor > 2400
+    view.w * factor > 2800
   ) {
     return;
   }
 
   view.x = p.x + (view.x - p.x) * factor;
   view.y = p.y + (view.y - p.y) * factor;
+
   view.w *= factor;
   view.h *= factor;
 
@@ -1630,10 +1991,7 @@ function changeFocus(stance) {
         : "none";
   }
 
-  hub.style.display =
-    stance === "all" ? "" : "none";
-
-  guides.style.display =
+  annotations.style.display =
     stance === "all" ? "" : "none";
 
   selected = null;
@@ -1644,17 +2002,17 @@ function changeFocus(stance) {
   fit();
 }
 
-$("stance").addEventListener("change", e => {
+$("stance").onchange = e => {
   changeFocus(e.target.value);
-});
+};
 
 $("fit").onclick = fit;
 $("plus").onclick = () => zoom(.8);
 $("minus").onclick = () => zoom(1.25);
 
-/* =========================================
+/* =====================================
    PAN AND PINCH
-========================================= */
+===================================== */
 
 let drag = null;
 let pinch = null;
@@ -1670,7 +2028,9 @@ svg.addEventListener("wheel", e => {
     e.clientX,
     e.clientY
   );
-}, { passive: false });
+}, {
+  passive: false
+});
 
 svg.addEventListener("pointerdown", e => {
   if (!pointers.size) {
@@ -1776,9 +2136,9 @@ svg.addEventListener("pointerleave", e => {
   }
 });
 
-/* =========================================
-   EXPORT, IMPORT AND RESET
-========================================= */
+/* =====================================
+   EXPORT AND IMPORT
+===================================== */
 
 $("export").onclick = () => {
   const data = JSON.stringify({
@@ -1844,9 +2204,9 @@ $("reset").onclick = () => {
   inspect(selected);
 };
 
-/* =========================================
+/* =====================================
    INITIALIZATION
-========================================= */
+===================================== */
 
 stats();
 inspect(null);
@@ -1857,5 +2217,6 @@ console.assert(variants.size === 108);
 console.assert(edges.length === 52);
 
 </script>
+
 </body>
 </html>
