@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkateTree</title>
+  <style>
+    :root {
+      --bg: #f7f8f5;
+      --panel: rgba(255,255,255,0.82);
+      --text: #22312b;
+      --muted: #6f8179;
+      --line: #aebeb7;
+      --line-strong: #7f9e90;
+      --nooby: #d9dfdb;
+      --wonky: #d8b25c;
+      --solid: #73a970;
+      --hub: #edf2ee;
+      --accent: #335c4d;
+      --shadow: 0 6px 30px rgba(28, 42, 36, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 14px/1.4 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      height: 100vh;
+      width: 100vw;
+    }
+
+    .sidebar {
+      background: var(--panel);
+      backdrop-filter: blur(10px);
+      border-right: 1px solid rgba(120, 140, 130, 0.16);
+      padding: 16px 16px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow: auto;
+      box-shadow: var(--shadow);
+      z-index: 2;
+    }
+
+    .title-wrap h1 {
+      margin: 0;
+      font-size: 1.4rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .title-wrap .sub {
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .controls, .legend, .stats, .help {
+      border: 1px solid rgba(120, 140, 130, 0.18);
+      border-radius: 14px;
+      padding: 12px;
+      background: rgba(255,255,255,0.72);
+    }
+
+    .section-title {
+      margin: 0 0 8px;
+      font-size: 0.92rem;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button, .file-label {
+      appearance: none;
+      border: 1px solid rgba(90, 110, 100, 0.22);
+      background: #fff;
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font: inherit;
+      cursor: pointer;
+      transition: transform 120ms ease, background 120ms ease, border-color 120ms ease;
+    }
+
+    button:hover, .file-label:hover {
+      transform: translateY(-1px);
+      border-color: rgba(70, 110, 90, 0.35);
+      background: #fbfcfb;
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    .file-label input {
+      display: none;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 7px;
+    }
+
+    .swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 1px solid rgba(60, 70, 65, 0.14);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    .stat-card {
+      border: 1px solid rgba(120, 140, 130, 0.14);
+      border-radius: 12px;
+      padding: 8px 10px;
+      background: rgba(248,250,248,0.9);
+    }
+
+    .stat-card strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 0.95rem;
+    }
+
+    .mini {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      overflow: hidden;
+    }
+
+    svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+      background:
+        radial-gradient(circle at center, rgba(60,90,74,0.03), transparent 36%),
+        linear-gradient(180deg, rgba(255,255,255,0.16), rgba(255,255,255,0));
+    }
+
+    .edge {
+      stroke: var(--line);
+      stroke-width: 1.6;
+      fill: none;
+      opacity: 0.9;
+      transition: stroke 140ms ease, opacity 140ms ease, stroke-width 140ms ease;
+    }
+
+    .edge.active {
+      stroke: var(--line-strong);
+      stroke-width: 2.6;
+      opacity: 1;
+    }
+
+    .edge.dim {
+      opacity: 0.18;
+    }
+
+    .node-ring {
+      fill: rgba(255,255,255,0.72);
+      stroke: rgba(76, 104, 91, 0.28);
+      stroke-width: 1.5;
+    }
+
+    .slice {
+      stroke: rgba(76, 104, 91, 0.28);
+      stroke-width: 1.05;
+      cursor: pointer;
+      transition: filter 120ms ease, opacity 120ms ease, transform 120ms ease;
+      outline: none;
+    }
+
+    .slice:hover, .slice:focus {
+      filter: brightness(1.04);
+    }
+
+    .slice.dim {
+      opacity: 0.18;
+    }
+
+    .slice.active {
+      stroke: rgba(36, 67, 55, 0.75);
+      stroke-width: 2.1;
+    }
+
+    .node-outline.active {
+      stroke: rgba(36, 67, 55, 0.7);
+      stroke-width: 2.2;
+    }
+
+    .node-outline.dim {
+      opacity: 0.22;
+    }
+
+    .node-label {
+      font-size: 12px;
+      text-anchor: middle;
+      dominant-baseline: middle;
+      fill: var(--accent);
+      pointer-events: none;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+    }
+
+    .stance-label {
+      font-size: 16px;
+      fill: var(--accent);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-anchor: middle;
+      opacity: 0.9;
+    }
+
+    .center-label {
+      font-size: 15px;
+      fill: var(--accent);
+      font-weight: 700;
+      text-anchor: middle;
+    }
+
+    .tooltip {
+      position: absolute;
+      min-width: 220px;
+      max-width: 280px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.97);
+      border: 1px solid rgba(100, 120, 110, 0.18);
+      box-shadow: 0 12px 38px rgba(30, 45, 38, 0.14);
+      color: var(--text);
+      pointer-events: none;
+      opacity: 0;
+      transform: translate(10px, 10px);
+      transition: opacity 120ms ease;
+      z-index: 5;
+    }
+
+    .tooltip.visible {
+      opacity: 1;
+    }
+
+    .tooltip .k {
+      color: var(--muted);
+      font-size: 0.86rem;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .tooltip .t {
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .kbd {
+      display: inline-block;
+      padding: 1px 5px;
+      border-radius: 6px;
+      border: 1px solid rgba(80,100,90,0.18);
+      font-size: 0.82rem;
+      background: #fff;
+    }
+
+    @media (max-width: 980px) {
+      .app {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto 1fr;
+      }
+
+      .sidebar {
+        max-height: 42vh;
+        border-right: none;
+        border-bottom: 1px solid rgba(120, 140, 130, 0.16);
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="title-wrap">
+      <h1>SkateTree</h1>
+      <div class="sub">Minimal flatground progress graph with slice-based trick tracking.</div>
+    </div>
+
+    <section class="controls">
+      <h2 class="section-title">Controls</h2>
+      <div class="btn-row">
+        <button id="resetViewBtn" type="button">Reset View</button>
+        <button id="resetProgressBtn" type="button">Reset Progress</button>
+        <button id="exportBtn" type="button">Export JSON</button>
+        <label class="file-label">
+          Import JSON
+          <input id="importInput" type="file" accept="application/json" />
+        </label>
+      </div>
+    </section>
+
+    <section class="legend">
+      <h2 class="section-title">Legend</h2>
+      <div class="legend-item"><span class="swatch" style="background: var(--nooby)"></span> Nooby</div>
+      <div class="legend-item"><span class="swatch" style="background: var(--wonky)"></span> Wonky</div>
+      <div class="legend-item"><span class="swatch" style="background: var(--solid)"></span> Solid</div>
+      <div class="mini">Click any slice to cycle its state.</div>
+    </section>
+
+    <section class="stats">
+      <h2 class="section-title">Progress</h2>
+      <div id="stats" class="stats-grid"></div>
+    </section>
+
+    <section class="help">
+      <h2 class="section-title">How it works</h2>
+      <div class="mini">
+        Each stance branch contains the same combinatorial layout:
+        <strong>Ollie</strong>, <strong>Shove</strong>, <strong>Body Varial</strong>, <strong>Flip</strong>,
+        then combined nodes: <strong>Sh+BV</strong>, <strong>Sh+Fl</strong>, <strong>BV+Fl</strong>, and
+        the final <strong>Sh+BV+Fl</strong> node.
+        <br><br>
+        Pie slices represent variations:
+        FS/BS, Kick/Heel, or their combinations.
+        <br><br>
+        Drag to pan, wheel/pinch to zoom.
+      </div>
+    </section>
+  </aside>
+
+  <main class="canvas-wrap" id="canvasWrap">
+    <svg id="svg" viewBox="0 0 1600 1200" aria-label="SkateTree SVG graph" role="img">
+      <g id="viewport">
+        <g id="edges"></g>
+        <g id="nodes"></g>
+      </g>
+    </svg>
+    <div id="tooltip" class="tooltip" role="tooltip" aria-hidden="true"></div>
+  </main>
+</div>
+
+<script>
+(() => {
+  const STORAGE_KEY = "skatetree-progress-v1";
+
+  const STATE_INFO = [
+    { key: "nooby", label: "Nooby", color: getCss("--nooby") },
+    { key: "wonky", label: "Wonky", color: getCss("--wonky") },
+    { key: "solid", label: "Solid", color: getCss("--solid") }
+  ];
+
+  const STANCES = [
+    { id: "regular", short: "R", label: "Regular", angle: -90 },
+    { id: "fakie", short: "F", label: "Fakie", angle: 0 },
+    { id: "switch", short: "S", label: "Switch", angle: 90 },
+    { id: "nollie", short: "N", label: "Nollie", angle: 180 }
+  ];
+
+  const FAMILY_DEFS = [
+    {
+      id: "ollie",
+      label: "Ollie",
+      short: "Ol",
+      layer: 0,
+      variants: [{ id: "base", label: "Ollie" }],
+      parents: []
+    },
+    {
+      id: "shove",
+      label: "Shove",
+      short: "Sh",
+      layer: 1,
+      variants: [
+        { id: "fs", label: "FS Shove-it" },
+        { id: "bs", label: "BS Shove-it" }
+      ],
+      parents: ["ollie"]
+    },
+    {
+      id: "bodyvarial",
+      label: "Body Varial",
+      short: "BV",
+      layer: 1,
+      variants: [
+        { id: "fs", label: "FS Body Varial" },
+        { id: "bs", label: "BS Body Varial" }
+      ],
+      parents: ["ollie"]
+    },
+    {
+      id: "flip",
+      label: "Flip",
+      short: "Fl",
+      layer: 1,
+      variants: [
+        { id: "kick", label: "Kickflip" },
+        { id: "heel", label: "Heelflip" }
+      ],
+      parents: ["ollie"]
+    },
+    {
+      id: "shove_bodyvarial",
+      label: "Shove + Body Varial",
+      short: "Sh+BV",
+      layer: 2,
+      variants: cartesianVariants(
+        [
+          { id: "fs", label: "FS Shove-it" },
+          { id: "bs", label: "BS Shove-it" }
+        ],
+        [
+          { id: "fs", label: "FS Body Varial" },
+          { id: "bs", label: "BS Body Varial" }
+        ],
+        (a, b) => ({
+          id: `${a.id}_${b.id}`,
+          label: `${a.label} + ${b.label}`,
+          parts: [
+            { family: "shove", variantId: a.id },
+            { family: "bodyvarial", variantId: b.id }
+          ]
+        })
+      ),
+      parents: ["shove", "bodyvarial"]
+    },
+    {
+      id: "shove_flip",
+      label: "Shove + Flip",
+      short: "Sh+Fl",
+      layer: 2,
+      variants: cartesianVariants(
+        [
+          { id: "fs", label: "FS Shove-it" },
+          { id: "bs", label: "BS Shove-it" }
+        ],
+        [
+          { id: "kick", label: "Kickflip" },
+          { id: "heel", label: "Heelflip" }
+        ],
+        (a, b) => ({
+          id: `${a.id}_${b.id}`,
+          label: `${a.label} + ${b.label}`,
+          parts: [
+            { family: "shove", variantId: a.id },
+            { family: "flip", variantId: b.id }
+          ]
+        })
+      ),
+      parents: ["shove", "flip"]
+    },
+    {
+      id: "bodyvarial_flip",
+      label: "Body Varial + Flip",
+      short: "BV+Fl",
+      layer: 2,
+      variants: cartesianVariants(
+        [
+          { id: "fs", label: "FS Body Varial" },
+          { id: "bs", label: "BS Body Varial" }
+        ],
+        [
+          { id: "kick", label: "Kickflip" },
+          { id: "heel", label: "Heelflip" }
+        ],
+        (a, b) => ({
+          id: `${a.id}_${b.id}`,
+          label: `${a.label} + ${b.label}`,
+          parts: [
+            { family: "bodyvarial", variantId: a.id },
+            { family: "flip", variantId: b.id }
+          ]
+        })
+      ),
+      parents: ["bodyvarial", "flip"]
+    },
+    {
+      id: "shove_bodyvarial_flip",
+      label: "Shove + Body Varial + Flip",
+      short: "Sh+BV+Fl",
+      layer: 3,
+      variants: tripleVariants(),
+      parents: ["shove_bodyvarial", "shove_flip", "bodyvarial_flip"]
+    }
+  ];
+
+  const familyMap = Object.fromEntries(FAMILY_DEFS.map(f => [f.id, f]));
+  const svg = document.getElementById("svg");
+  const viewport = document.getElementById("viewport");
+  const edgesLayer = document.getElementById("edges");
+  const nodesLayer = document.getElementById("nodes");
+  const tooltip = document.getElementById("tooltip");
+  const canvasWrap = document.getElementById("canvasWrap");
+  const statsEl = document.getElementById("stats");
+
+  let progress = loadProgress();
+  let hoverContext = null;
+
+  const graph = buildGraph();
+  renderGraph();
+  updateStats();
+  initPanZoom();
+  wireButtons();
+
+  function buildGraph() {
+    const center = { x: 800, y: 600 };
+    const nodes = [];
+    const edges = [];
+
+    const baseLocalPositions = {
+      ollie: { x: 120, y: 0 },
+      shove: { x: 280, y: -150 },
+      bodyvarial: { x: 280, y: 0 },
+      flip: { x: 280, y: 150 },
+      shove_bodyvarial: { x: 470, y: -90 },
+      shove_flip: { x: 470, y: 180 },
+      bodyvarial_flip: { x: 560, y: 40 },
+      shove_bodyvarial_flip: { x: 740, y: 40 }
+    };
+
+    STANCES.forEach(stance => {
+      const rotation = degToRad(stance.angle);
+      const stanceNodes = {};
+
+      FAMILY_DEFS.forEach(family => {
+        const local = baseLocalPositions[family.id];
+        const pos = rotatePoint(local.x, local.y, rotation);
+        const node = {
+          id: `${stance.id}:${family.id}`,
+          stanceId: stance.id,
+          stanceLabel: stance.label,
+          stanceShort: stance.short,
+          familyId: family.id,
+          familyLabel: family.label,
+          short: family.short,
+          layer: family.layer,
+          x: center.x + pos.x,
+          y: center.y + pos.y,
+          radius: nodeRadius(family.variants.length),
+          variants: family.variants.map((variant, idx) => {
+            const stableId = `${stance.id}|${family.id}|${variant.id}`;
+            return {
+              stableId,
+              stanceId: stance.id,
+              familyId: family.id,
+              variantId: variant.id,
+              familyLabel: family.label,
+              stanceLabel: stance.label,
+              variantLabel: variant.label,
+              state: progress[stableId] ?? 0,
+              idx
+            };
+          })
+        };
+        stanceNodes[family.id] = node;
+        nodes.push(node);
+      });
+
+      FAMILY_DEFS.forEach(family => {
+        family.parents.forEach(parentId => {
+          edges.push({
+            id: `${stance.id}:${parentId}->${family.id}`,
+            stanceId: stance.id,
+            from: stanceNodes[parentId].id,
+            to: stanceNodes[family.id].id
+          });
+        });
+      });
+
+      const labelOffset = rotatePoint(875, 0, rotation);
+      nodes.push({
+        id: `${stance.id}:label`,
+        isLabel: true,
+        stanceShort: stance.short,
+        stanceLabel: stance.label,
+        x: center.x + labelOffset.x,
+        y: center.y + labelOffset.y
+      });
+    });
+
+    nodes.unshift({
+      id: "hub",
+      isHub: true,
+      x: center.x,
+      y: center.y,
+      radius: 34,
+      label: "Skate"
+    });
+
+    STANCES.forEach(stance => {
+      const ollieNode = nodes.find(n => n.id === `${stance.id}:ollie`);
+      edges.unshift({
+        id: `hub->${stance.id}:ollie`,
+        from: "hub",
+        to: ollieNode.id,
+        stanceId: stance.id,
+        hubEdge: true
+      });
+    });
+
+    return { nodes, edges };
+  }
+
+  function nodeRadius(sliceCount) {
+    if (sliceCount <= 1) return 24;
+    if (sliceCount <= 2) return 28;
+    if (sliceCount <= 4) return 34;
+    return 42;
+  }
+
+  function renderGraph() {
+    edgesLayer.innerHTML = "";
+    nodesLayer.innerHTML = "";
+
+    graph.edges.forEach(edge => {
+      const from = graph.nodes.find(n => n.id === edge.from);
+      const to = graph.nodes.find(n => n.id === edge.to);
+      const line = createSvg("line", {
+        x1: from.x, y1: from.y,
+        x2: to.x, y2: to.y,
+        class: "edge",
+        "data-edge-id": edge.id,
+        "data-from": edge.from,
+        "data-to": edge.to
+      });
+      edgesLayer.appendChild(line);
+    });
+
+    graph.nodes.forEach(node => {
+      if (node.isLabel) {
+        const text = createSvg("text", {
+          x: node.x,
+          y: node.y,
+          class: "stance-label"
+        });
+        text.textContent = node.stanceShort;
+        nodesLayer.appendChild(text);
+        return;
+      }
+
+      const g = createSvg("g", {
+        class: "node",
+        "data-node-id": node.id,
+        transform: `translate(${node.x}, ${node.y})`
+      });
+
+      if (node.isHub) {
+        const hubCircle = createSvg("circle", {
+          r: node.radius,
+          class: "node-ring node-outline",
+          fill: getCss("--hub")
+        });
+        const hubLabel = createSvg("text", {
+          class: "center-label",
+          x: 0, y: 0
+        });
+        hubLabel.textContent = node.label;
+        g.append(hubCircle, hubLabel);
+        nodesLayer.appendChild(g);
+        return;
+      }
+
+      const ring = createSvg("circle", {
+        r: node.radius + 2.5,
+        class: "node-ring node-outline",
+        fill: "rgba(255,255,255,0.78)"
+      });
+      g.appendChild(ring);
+
+      const sliceCount = node.variants.length;
+      const sliceAngle = 360 / sliceCount;
+
+      node.variants.forEach((variant, i) => {
+        const start = -90 + i * sliceAngle;
+        const end = start + sliceAngle;
+        const path = createSvg("path", {
+          d: wedgePath(0, 0, node.radius, start, end),
+          class: "slice",
+          fill: STATE_INFO[variant.state].color,
+          tabindex: 0,
+          role: "button",
+          "aria-label": `${node.stanceLabel} ${node.familyLabel} ${variant.variantLabel}, ${STATE_INFO[variant.state].label}`,
+          "data-slice-id": variant.stableId,
+          "data-node-id": node.id,
+          "data-stance": node.stanceId,
+          "data-family": node.familyId,
+          "data-variant": variant.variantId
+        });
+
+        path.addEventListener("click", () => {
+          cycleSlice(variant.stableId);
+        });
+
+        path.addEventListener("mouseenter", ev => setHover(variant.stableId, ev));
+        path.addEventListener("mousemove", moveTooltip);
+        path.addEventListener("mouseleave", clearHover);
+        path.addEventListener("focus", ev => setHover(variant.stableId, ev));
+        path.addEventListener("blur", clearHover);
+
+        path.addEventListener("keydown", ev => {
+          if (ev.key === "Enter" || ev.key === " ") {
+            ev.preventDefault();
+            cycleSlice(variant.stableId);
+          }
+        });
+
+        g.appendChild(path);
+      });
+
+      const label = createSvg("text", {
+        class: "node-label",
+        x: 0,
+        y: 0
+      });
+      label.textContent = node.short;
+      g.appendChild(label);
+
+      g.addEventListener("mouseenter", ev => setHoverNode(node.id, ev));
+      g.addEventListener("mousemove", moveTooltip);
+      g.addEventListener("mouseleave", clearHover);
+
+      nodesLayer.appendChild(g);
+    });
+  }
+
+  function cycleSlice(stableId) {
+    progress[stableId] = ((progress[stableId] ?? 0) + 1) % STATE_INFO.length;
+    saveProgress();
+    syncSliceState(stableId);
+    updateStats();
+    if (hoverContext && hoverContext.type === "slice" && hoverContext.id === stableId) {
+      showSliceTooltip(stableId, hoverContext.eventLike || null);
+      applyHighlightForSlice(stableId);
+    }
+  }
+
+  function syncSliceState(stableId) {
+    const value = progress[stableId] ?? 0;
+    const el = nodesLayer.querySelector(`[data-slice-id="${cssEscape(stableId)}"]`);
+    if (el) {
+      el.setAttribute("fill", STATE_INFO[value].color);
+      el.setAttribute("aria-label", el.getAttribute("aria-label").replace(/, .+$/, `, ${STATE_INFO[value].label}`));
+    }
+    graph.nodes.forEach(node => {
+      if (!node.variants) return;
+      const v = node.variants.find(x => x.stableId === stableId);
+      if (v) v.state = value;
+    });
+  }
+
+  function setHover(stableId, event) {
+    hoverContext = { type: "slice", id: stableId, eventLike: event };
+    applyHighlightForSlice(stableId);
+    showSliceTooltip(stableId, event);
+  }
+
+  function setHoverNode(nodeId, event) {
+    const node = graph.nodes.find(n => n.id === nodeId);
+    if (!node || !node.variants) return;
+    hoverContext = { type: "node", id: nodeId, eventLike: event };
+    applyHighlightForNode(nodeId);
+    showNodeTooltip(nodeId, event);
+  }
+
+  function clearHover() {
+    hoverContext = null;
+    resetHighlights();
+    tooltip.classList.remove("visible");
+    tooltip.setAttribute("aria-hidden", "true");
+  }
+
+  function showSliceTooltip(stableId, event) {
+    const info = parseStableId(stableId);
+    const node = graph.nodes.find(n => n.stanceId === info.stanceId && n.familyId === info.familyId);
+    const family = familyMap[info.familyId];
+    const variant = family.variants.find(v => v.id === info.variantId);
+    const stateIndex = progress[stableId] ?? 0;
+    const related = simplerRelatedLabels(info.familyId);
+
+    tooltip.innerHTML = `
+      <span class="k">Stance</span>
+      <div class="t">${lookupStance(info.stanceId).label}</div>
+
+      <span class="k">Family</span>
+      <div>${family.label}</div>
+
+      <span class="k">Variation</span>
+      <div>${variant.label}</div>
+
+      <span class="k">State</span>
+      <div>${STATE_INFO[stateIndex].label}</div>
+
+      <span class="k">Related simpler nodes</span>
+      <div>${related.length ? related.join(", ") : "Base node"}</div>
+    `;
+
+    placeTooltip(event);
+  }
+
+  function showNodeTooltip(nodeId, event) {
+    const node = graph.nodes.find(n => n.id === nodeId);
+    if (!node || !node.variants) return;
+    const counts = [0,0,0];
+    node.variants.forEach(v => counts[progress[v.stableId] ?? 0]++);
+    const related = simplerRelatedLabels(node.familyId);
+    tooltip.innerHTML = `
+      <span class="k">Stance</span>
+      <div class="t">${node.stanceLabel}</div>
+
+      <span class="k">Node</span>
+      <div>${node.familyLabel}</div>
+
+      <span class="k">Variations</span>
+      <div>${node.variants.length}</div>
+
+      <span class="k">Progress</span>
+      <div>Nooby ${counts[0]} · Wonky ${counts[1]} · Solid ${counts[2]}</div>
+
+      <span class="k">Related simpler nodes</span>
+      <div>${related.length ? related.join(", ") : "Base node"}</div>
+    `;
+    placeTooltip(event);
+  }
+
+  function placeTooltip(event) {
+    if (!event) return;
+    tooltip.classList.add("visible");
+    tooltip.setAttribute("aria-hidden", "false");
+    const wrapRect = canvasWrap.getBoundingClientRect();
+    const x = event.clientX - wrapRect.left + 12;
+    const y = event.clientY - wrapRect.top + 12;
+    tooltip.style.left = `${Math.min(x, wrapRect.width - 290)}px`;
+    tooltip.style.top = `${Math.min(y, wrapRect.height - 170)}px`;
+  }
+
+  function moveTooltip(event) {
+    if (tooltip.classList.contains("visible")) placeTooltip(event);
+  }
+
+  function applyHighlightForSlice(stableId) {
+    resetHighlights();
+    const info = parseStableId(stableId);
+    const currentNodeId = `${info.stanceId}:${info.familyId}`;
+
+    nodesLayer.querySelectorAll(".slice").forEach(el => {
+      if (el.dataset.sliceId === stableId) el.classList.add("active");
+      else el.classList.add("dim");
+    });
+
+    nodesLayer.querySelectorAll(".node-outline").forEach(el => {
+      const parent = el.parentNode;
+      if (!parent || !parent.dataset) return;
+      if (parent.dataset.nodeId === currentNodeId) el.classList.add("active");
+      else el.classList.add("dim");
+    });
+
+    const relatedFamilies = [info.familyId, ...familyMap[info.familyId].parents];
+    nodesLayer.querySelectorAll(".node").forEach(g => {
+      const nodeId = g.dataset.nodeId;
+      if (!nodeId) return;
+      const parts = nodeId.split(":");
+      const stanceId = parts[0];
+      const familyId = parts[1];
+      if (stanceId === info.stanceId && relatedFamilies.includes(familyId)) {
+        g.querySelectorAll(".slice").forEach(s => s.classList.remove("dim"));
+        const outline = g.querySelector(".node-outline");
+        if (outline) outline.classList.remove("dim");
+      }
+    });
+
+    edgesLayer.querySelectorAll(".edge").forEach(line => {
+      const from = line.dataset.from;
+      const to = line.dataset.to;
+      if (from && to) {
+        const relIds = relatedFamilies.map(f => `${info.stanceId}:${f}`);
+        if (relIds.includes(from) && relIds.includes(to)) line.classList.add("active");
+        else line.classList.add("dim");
+      }
+    });
+  }
+
+  function applyHighlightForNode(nodeId) {
+    resetHighlights();
+    const [stanceId, familyId] = nodeId.split(":");
+    const relatedFamilies = [familyId, ...familyMap[familyId].parents];
+
+    nodesLayer.querySelectorAll(".node").forEach(g => {
+      const id = g.dataset.nodeId;
+      if (!id) return;
+      const [s, f] = id.split(":");
+      const isRelated = s === stanceId && relatedFamilies.includes(f);
+      g.querySelectorAll(".slice").forEach(slice => {
+        if (!isRelated) slice.classList.add("dim");
+      });
+      const outline = g.querySelector(".node-outline");
+      if (outline) {
+        if (id === nodeId) outline.classList.add("active");
+        else if (!isRelated) outline.classList.add("dim");
+      }
+    });
+
+    edgesLayer.querySelectorAll(".edge").forEach(line => {
+      const from = line.dataset.from;
+      const to = line.dataset.to;
+      const relIds = relatedFamilies.map(f => `${stanceId}:${f}`);
+      if (relIds.includes(from) && relIds.includes(to)) line.classList.add("active");
+      else line.classList.add("dim");
+    });
+  }
+
+  function resetHighlights() {
+    nodesLayer.querySelectorAll(".slice, .node-outline, .edge").forEach(el => {
+      el.classList.remove("active", "dim");
+    });
+  }
+
+  function updateStats() {
+    const allIds = [];
+    STANCES.forEach(stance => {
+      FAMILY_DEFS.forEach(f => {
+        f.variants.forEach(v => allIds.push(`${stance.id}|${f.id}|${v.id}`));
+      });
+    });
+
+    const overall = countStates(allIds);
+    const total = allIds.length;
+
+    const rows = [];
+    rows.push(statCardHtml("Overall", overall, total));
+
+    STANCES.forEach(stance => {
+      const ids = [];
+      FAMILY_DEFS.forEach(f => {
+        f.variants.forEach(v => ids.push(`${stance.id}|${f.id}|${v.id}`));
+      });
+      rows.push(statCardHtml(stance.label, countStates(ids), ids.length));
+    });
+
+    statsEl.innerHTML = rows.join("");
+  }
+
+  function statCardHtml(label, counts, total) {
+    const done = counts.solid;
+    const partial = counts.wonky;
+    const pct = Math.round((done / total) * 100);
+    return `
+      <div class="stat-card">
+        <strong>${label}</strong>
+        <div class="mini">Solid: ${done}/${total} (${pct}%)</div>
+        <div class="mini">Wonky: ${partial} · Nooby: ${counts.nooby}</div>
+      </div>
+    `;
+  }
+
+  function countStates(ids) {
+    const result = { nooby: 0, wonky: 0, solid: 0 };
+    ids.forEach(id => {
+      const s = progress[id] ?? 0;
+      result[STATE_INFO[s].key]++;
+    });
+    return result;
+  }
+
+  function simplerRelatedLabels(familyId) {
+    const family = familyMap[familyId];
+    return (family.parents || []).map(id => familyMap[id].label);
+  }
+
+  function wireButtons() {
+    document.getElementById("resetProgressBtn").addEventListener("click", () => {
+      if (!confirm("Reset all trick progress?")) return;
+      progress = {};
+      saveProgress();
+      graph.nodes.forEach(node => {
+        if (!node.variants) return;
+        node.variants.forEach(v => syncSliceState(v.stableId));
+      });
+      updateStats();
+    });
+
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(progress, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "skatetree-progress.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("importInput").addEventListener("change", async (ev) => {
+      const file = ev.target.files?.[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const data = JSON.parse(text);
+        if (typeof data !== "object" || !data) throw new Error("Invalid JSON");
+        progress = {};
+        Object.keys(data).forEach(k => {
+          const value = Number(data[k]);
+          if ([0,1,2].includes(value)) progress[k] = value;
+        });
+        saveProgress();
+        graph.nodes.forEach(node => {
+          if (!node.variants) return;
+          node.variants.forEach(v => syncSliceState(v.stableId));
+        });
+        updateStats();
+      } catch (err) {
+        alert("Import failed: invalid JSON.");
+      } finally {
+        ev.target.value = "";
+      }
+    });
+
+    document.getElementById("resetViewBtn").addEventListener("click", resetView);
+  }
+
+  function loadProgress() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : {};
+    } catch {
+      return {};
+    }
+  }
+
+  function saveProgress() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+  }
+
+  // Pan / zoom
+  let view = { x: 0, y: 0, scale: 1 };
+  let drag = null;
+
+  function initPanZoom() {
+    applyView();
+
+    svg.addEventListener("wheel", (ev) => {
+      ev.preventDefault();
+      const factor = ev.deltaY > 0 ? 0.92 : 1.08;
+      zoomAt(ev.offsetX, ev.offsetY, factor);
+    }, { passive: false });
+
+    svg.addEventListener("pointerdown", (ev) => {
+      if (ev.target.closest(".slice")) return;
+      drag = { x: ev.clientX, y: ev.clientY, vx: view.x, vy: view.y };
+      svg.setPointerCapture(ev.pointerId);
+    });
+
+    svg.addEventListener("pointermove", (ev) => {
+      if (!drag) return;
+      view.x = drag.vx + (ev.clientX - drag.x);
+      view.y = drag.vy + (ev.clientY - drag.y);
+      applyView();
+    });
+
+    svg.addEventListener("pointerup", () => drag = null);
+    svg.addEventListener("pointercancel", () => drag = null);
+
+    // double click zoom in
+    svg.addEventListener("dblclick", (ev) => {
+      zoomAt(ev.offsetX, ev.offsetY, 1.15);
+    });
+  }
+
+  function zoomAt(screenX, screenY, factor) {
+    const rect = svg.getBoundingClientRect();
+    const px = screenX;
+    const py = screenY;
+    const prevScale = view.scale;
+    const nextScale = Math.max(0.45, Math.min(2.4, prevScale * factor));
+    const worldX = (px - view.x) / prevScale;
+    const worldY = (py - view.y) / prevScale;
+    view.scale = nextScale;
+    view.x = px - worldX * nextScale;
+    view.y = py - worldY * nextScale;
+    applyView();
+  }
+
+  function resetView() {
+    view = { x: 0, y: 0, scale: 1 };
+    applyView();
+  }
+
+  function applyView() {
+    viewport.setAttribute("transform", `translate(${view.x}, ${view.y}) scale(${view.scale})`);
+  }
+
+  // Helpers
+  function createSvg(tag, attrs = {}) {
+    const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
+    return el;
+  }
+
+  function getCss(name) {
+    return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  }
+
+  function wedgePath(cx, cy, r, startDeg, endDeg) {
+    const start = polar(cx, cy, r, endDeg);
+    const end = polar(cx, cy, r, startDeg);
+    const largeArc = endDeg - startDeg > 180 ? 1 : 0;
+    return [
+      `M ${cx} ${cy}`,
+      `L ${start.x} ${start.y}`,
+      `A ${r} ${r} 0 ${largeArc} 0 ${end.x} ${end.y}`,
+      "Z"
+    ].join(" ");
+  }
+
+  function polar(cx, cy, r, deg) {
+    const rad = (deg - 90) * Math.PI / 180;
+    return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
+  }
+
+  function degToRad(deg) {
+    return deg * Math.PI / 180;
+  }
+
+  function rotatePoint(x, y, rad) {
+    return {
+      x: x * Math.cos(rad) - y * Math.sin(rad),
+      y: x * Math.sin(rad) + y * Math.cos(rad)
+    };
+  }
+
+  function cartesianVariants(aList, bList, formatter) {
+    const out = [];
+    aList.forEach(a => bList.forEach(b => out.push(formatter(a, b))));
+    return out;
+  }
+
+  function tripleVariants() {
+    const shoves = [
+      { id: "fs", label: "FS Shove-it" },
+      { id: "bs", label: "BS Shove-it" }
+    ];
+    const bodys = [
+      { id: "fs", label: "FS Body Varial" },
+      { id: "bs", label: "BS Body Varial" }
+    ];
+    const flips = [
+      { id: "kick", label: "Kickflip" },
+      { id: "heel", label: "Heelflip" }
+    ];
+    const out = [];
+    shoves.forEach(s => {
+      bodys.forEach(b => {
+        flips.forEach(f => {
+          out.push({
+            id: `${s.id}_${b.id}_${f.id}`,
+            label: `${s.label} + ${b.label} + ${f.label}`,
+            parts: [
+              { family: "shove", variantId: s.id },
+              { family: "bodyvarial", variantId: b.id },
+              { family: "flip", variantId: f.id }
+            ]
+          });
+        });
+      });
+    });
+    return out;
+  }
+
+  function lookupStance(id) {
+    return STANCES.find(s => s.id === id);
+  }
+
+  function parseStableId(stableId) {
+    const [stanceId, familyId, variantId] = stableId.split("|");
+    return { stanceId, familyId, variantId };
+  }
+
+  function cssEscape(str) {
+    return str.replace(/"/g, '\\"');
+  }
+})();
+</script>
+</body>
+</html>
