@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <symbol id="deck" viewBox="0 0 220 166" stroke="#181916" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <defs>
+      <pattern id="dots" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(30)">
+        <circle cx="2" cy="2" r="1.25" fill="#181916" stroke="none"/>
+      </pattern>
+      <path id="shape" d="M25 67C2 45 12 33 32 33c11 0 27 9 44 10l80-1c19-1 35-12 44-7 11 7 11 22 3 35-9 16-28 25-46 25l-84 1c-17 0-35-14-48-29Z"/>
+      <g id="truck">
+        <path d="M-8-7h25v20H-8z" fill="#fffdf5" transform="skewX(-18)"/>
+        <path d="m3-4 5 1-1 10-7 4 1 4h-7l-6-7 7-5Z" fill="#181916"/>
+        <path d="M-6 10-18-8l3-3L5 9l8 24-7 1Z" fill="#fffdf5"/>
+        <circle cy="10" r="4" fill="white"/>
+        <path d="m-4 14 9 18m0-16 5 11" stroke-width="1.2"/>
+        <g transform="translate(-17 -9) rotate(-23)">
+          <path d="M-6-9q12-5 16 0c5 7 1 16-4 18H-6Z" fill="#fffdf5"/>
+          <ellipse cx="-5" rx="7" ry="9" fill="#fffdf5"/>
+          <ellipse cx="-5" rx="2.5" ry="4" fill="#181916"/>
+        </g>
+        <g transform="translate(9 34) rotate(-23)">
+          <path d="M-6-10q14-5 18 0c5 6 1 18-4 20H-6Z" fill="#fffdf5"/>
+          <ellipse cx="-6" rx="8" ry="10" fill="#fffdf5"/>
+          <ellipse cx="-6" rx="3" ry="4" fill="#181916"/>
+          <path d="m5 7 3-4m1 4 2-3" stroke-width="1.3"/>
+        </g>
+      </g>
+    </defs>
+    <g fill="#fffdf5" stroke="none">
+      <path d="m68 12 3 12 11 3-11 3-3 13-3-13-11-3 11-3Zm111 80 4 13 12 4-12 3-4 14-4-14-12-3 12-4ZM25 122l2 7 7 2-7 2-2 8-2-8-7-2 7-2Z"/>
+    </g>
+    <g stroke="var(--accent, #c0f861)" fill="none">
+      <path d="M20 53 5 50m25-5L15 34m14 27H8m170 74-11-7m-12 11 11 12m-23-8 3 9"/>
+    </g>
+    <g transform="translate(0 11) rotate(-27 110 75)">
+      <use href="#shape" transform="translate(-2 -6)" stroke="#fffdf5" stroke-width="4" fill="#181916"/>
+      <use href="#shape" fill="var(--accent, #c0f861)"/>
+      <path d="m25 65 34-3 2 28Q46 85 25 65Zm119-21-26 50h20l24-51Z" fill="url(#dots)" stroke="none"/>
+      <path d="m67 47-5 10 5 32m102-45-4 10 2 34M32 38l4 4 10 1m138-1 10-4m-10 38 14-9-9 9 7-3" fill="none" stroke-width="1.6"/>
+      <path d="m120 43-27 28 14-1-8 26 31-37-15 2Z" fill="#181916"/>
+      <path d="m111 58-10 9 9-1-2 7 10-9-10 1Z" fill="#fffdf5" stroke="none"/>
+      <path d="M28 52h15m-9 4h11m91 31 11-4m-7 7 9-3" stroke-width="1.4"/>
+      <use href="#truck" x="69" y="71"/>
+      <use href="#truck" x="166" y="70"/>
+      <path d="M79 107h46m-19 6h37M21 79l-9-10m4 8-9-9" fill="none" stroke="#fffdf5" stroke-width="2"/>
+    </g>
+  </symbol>
+</svg>

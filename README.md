@@ -1,19 +1,29 @@
 # SkateTree
 
-[Open SkateTree](https://generalgroovy.github.io/SkateMindMapp/) to explore flatground skateboard tricks and track progress in regular, fakie, switch and nollie. Select a trick to see its component moves and the combinations that build on it.
+[Play SkateTree](https://generalgroovy.github.io/SkateMindMapp/) to track 108 flatground tricks across Regular, Fakie, Switch and Nollie. Each stance has its own branch and 27 variations.
 
-## Architecture and design
+## How to play
 
-The browser app lives in [index.html](index.html). Its data model, SVG renderer and progress store share a stable identifier for each trick variation.
+1. Pick a board at the top of a branch. Tap **Landed** after each clean make. Three in a row unlocks the trick. **Bail** resets that trick's streak. The undo arrow takes back the most recent attempt.
+2. Follow a suggested move or tap a circle to see its variations. For example, unlock a BS shove-it and a kickflip in the same stance to open a varial kickflip. A triple needs all three matching two-move combinations.
+3. Tap a locked variation to see which tricks you still need. **Trick list** lets you search and compare the same move across all four stances.
 
-1. **Generate the tree.** Each family uses a bit mask to specify the movement components it contains. `makeVariants()` expands the choices for those components, and `trickName()` gives each combination a readable name.
-2. **Show relationships.** `renderNode()` draws the variations as SVG slices. `relationship()` checks the stance first, then compares component subsets. Selecting a varial kickflip highlights its component tricks within the same stance.
-3. **Remember practice.** Each ID combines stance, family and component choices. `setState()` updates progress by ID. `clean()` checks saved entries against the generated variations before they are used.
+Grey circles are locked. A coloured circle leads to available moves. A check means every variation in that family is unlocked. FS means frontside and BS means backside.
 
-The ID stays independent of the label and screen coordinates. Changing the zoom or rearranging the drawing leaves progress attached to the same trick. The browser keeps progress in local storage, so use **Export** and **Import** to move a JSON backup between devices.
+## On your phone
 
-## Run locally
+Open the game online once to cache it for offline use. The home-screen shortcut and browser can share progress when they use the same site and browser profile. Progress stays on your device. Use **Menu → Export progress** to keep a JSON backup and **Import progress** to move it to another browser.
 
-Serve the repository directory with `python -m http.server 8000 --bind 127.0.0.1` and open [localhost:8000](http://localhost:8000/). No package installation or server-side database is required.
+Existing saves and version 1 backups still work. Solid tricks stay unlocked. Wonky tricks stay available with a fresh streak because the previous version did not record consecutive landings. The original local save remains untouched.
 
-To check the model, change one trick’s progress, switch stances and return. The original variation should keep its level after a reload, while the other stance retains its own progress.
+## Run and test
+
+Serve the repository directory with `python -m http.server 8000 --bind 127.0.0.1` and open [localhost:8000](http://localhost:8000/). The app runs without a build step or a backend.
+
+Run `npm test` with Node.js 20 or newer. The tests use the built-in Node test runner and need no package install.
+
+- [game.js](game.js) generates the original stance, family and component IDs. Each prerequisite removes one component and keeps all other directions. The module handles streaks, suggestions, save validation and migration.
+- [app.js](app.js) renders the same progress in the tree, comparison list and practice controls. [style.css](style.css) fits the branches into four columns or a two-by-two phone layout.
+- [sw.js](sw.js) keeps local copies of the game files for offline play and checks the published site for updates on reload.
+
+Barlow Condensed and Archivo are bundled under the [Barlow](fonts/OFL-Barlow.txt) and [Archivo](fonts/OFL-Archivo.txt) SIL Open Font Licenses.
