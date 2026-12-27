@@ -458,6 +458,7 @@ main {
   padding: clamp(12px, 3vh, 30px) var(--edge) 12px;
   min-height: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr);
   gap: 12px;
 }

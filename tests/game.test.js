@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  stances, tricks, byId, status, mastered, missing, attempt, followUps,
-  practiceOrder, readProgress, backup,
+  stances, tricks, byId, status, mastered, missing, matchesSearch, attempt, followUps,
+  practiceOrder, practiceSteps, readProgress, backup,
 } from '../game.js';
 
 const ollie = byId.get('regular|ollie|base');
@@ -35,6 +35,22 @@ test('every stance has one foundation, six singles, twelve doubles and eight tri
       }
     }
   }
+});
+
+test('search accepts skate shorthand and spacing while preserving direction and component order', () => {
+  for (const trick of tricks) {
+    assert.ok(matchesSearch(trick, trick.name));
+    assert.ok(matchesSearch(trick, ''));
+    for (const move of trick.moves) assert.ok(matchesSearch(trick, move));
+  }
+  for (const query of ['Backside shove it', 'B.S. shuvit', 'bs shoveit', 'back-side shuv-it']) {
+    assert.ok(matchesSearch(shove, query));
+    assert.ok(matchesSearch(varial, query));
+    assert.ok(!matchesSearch(hardflip, query));
+  }
+  assert.ok(matchesSearch(hardflip, 'frontside shove it + kick flip'));
+  assert.ok(!matchesSearch(varial, 'frontside shove it + kick flip'));
+  assert.ok(!matchesSearch(varial, 'backside kickflip'));
 });
 
 test('three consecutive lands unlock a trick and a bail resets only the chosen streak', () => {
@@ -71,6 +87,19 @@ test('a double needs the exact two moves in the same stance', () => {
   assert.equal(status(hardflip, progress), 'locked');
   assert.equal(status(byId.get('switch|shove_flip|bs_kick'), progress), 'locked');
   assert.deepEqual(followUps(kick, progress).map(t => t.id), [varial.id]);
+});
+
+test('locked combos lead to playable steps in the same stance, strongest streak first', () => {
+  for (const target of tricks.filter(t => t.level > 0)) {
+    const foundation = byId.get(target.stance + '|ollie|base');
+    assert.deepEqual(practiceSteps(target, {}), [foundation]);
+  }
+  const triple = byId.get('regular|shove_bodyvarial_flip|bs_bs_kick');
+  const rotation = byId.get('regular|bodyvarial|bs');
+  const save = { [ollie.id]: 3, [kick.id]: 2, [shove.id]: 1 };
+  assert.deepEqual(practiceSteps(triple, save), [kick, shove, rotation]);
+  assert.deepEqual(practiceSteps(varial, { [kick.id]: 0 }), [kick, ollie]);
+  assert.deepEqual(practiceSteps(varial, landThree(shove, save)), [kick]);
 });
 
 test('matching shove and body rotations lead to the corresponding 180', () => {

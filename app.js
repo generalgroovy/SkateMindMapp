@@ -1,6 +1,6 @@
 import {
-  stances, families, tricks, GOAL, mastered, missing, status, attempt,
-  practiceOrder, followUps, STORAGE_KEY, LEGACY_KEY, backup, readProgress,
+  stances, families, tricks, GOAL, mastered, missing, matchesSearch, status, attempt,
+  practiceOrder, practiceSteps, followUps, STORAGE_KEY, LEGACY_KEY, backup, readProgress,
 } from './game.js';
 
 const $ = id => document.getElementById(id);
@@ -165,15 +165,14 @@ const rows = branches[0].tricks.map((regular, index) => {
 });
 
 function renderList() {
-  const query = $('search').value.toLowerCase().trim();
+  const query = $('search').value;
   const filter = $('filter').value;
   let visible = 0;
   for (const { row, cells } of rows) {
     const match = cells.some(({ trick }) => {
       const state = status(trick, progress);
       const practicing = state === 'ready' && Object.hasOwn(progress, trick.id);
-      const text = [trick.name, ...trick.moves].join(' ').toLowerCase();
-      return text.includes(query) && (filter === 'all' || filter === state ||
+      return matchesSearch(trick, query) && (filter === 'all' || filter === state ||
         (filter === 'practicing' && practicing));
     });
     row.hidden = !match;
@@ -209,13 +208,15 @@ $('search').oninput = renderList;
 $('filter').onchange = renderList;
 
 function renderPaths(locked) {
-  const options = locked ? missing(selected, progress) : followUps(selected, progress);
-  const title = locked ? 'Unlock first' : !options.length ? 'All 108 unlocked!'
+  const required = locked ? missing(selected, progress) : [];
+  const nested = required.some(t => status(t, progress) === 'locked');
+  const options = locked ? practiceSteps(selected, progress) : followUps(selected, progress);
+  const title = nested ? 'Practice first' : locked ? 'Unlock first' : !options.length ? 'All 108 unlocked!'
     : selected.next.includes(options[0]) ? 'New tricks to try' : 'Try next';
   $('cue').innerHTML = icon(locked ? 'lock' : 'star') + title;
   $('options').replaceChildren();
   const long = options.slice(0, 2).some(t => t.name.length > 17);
-  const count = long ? 1 : 2;
+  const count = nested || long ? 1 : 2;
   for (const trick of options.slice(0, count)) {
     const button = document.createElement('button');
     const label = trick.stance === selected.stance ? trick.name : fullName(trick);
@@ -223,7 +224,12 @@ function renderPaths(locked) {
     button.onclick = () => select(trick);
     $('options').append(button);
   }
-  if (options.length > count) {
+  if (nested) {
+    const needs = document.createElement('button');
+    needs.textContent = 'Requirements';
+    needs.onclick = () => showOptions('Unlock first', required, true);
+    $('options').append(needs);
+  } else if (options.length > count) {
     const more = document.createElement('button');
     more.className = 'more';
     more.textContent = '+' + (options.length - count);

@@ -77,6 +77,16 @@ export const GOAL = 3;
 export const mastered = (trick, progress) => progress[trick.id] === GOAL;
 export const missing = (trick, progress) => trick.requires.filter(p => !mastered(p, progress));
 
+function searchKey(text) {
+  return text.toLowerCase().replace(/[\s+.-]+/g, '')
+    .replaceAll('backside', 'bs').replaceAll('frontside', 'fs').replaceAll('shuv', 'shove');
+}
+
+export function matchesSearch(trick, query) {
+  const key = searchKey(query);
+  return searchKey(trick.name).includes(key) || searchKey(trick.moves.join(' ')).includes(key);
+}
+
 export function status(trick, progress) {
   if (mastered(trick, progress)) return 'unlocked';
   // Existing practice, including a v1 Wonky trick, stays available even if
@@ -94,6 +104,20 @@ export function practiceOrder(list, progress) {
   // Prefer finishing a streak, then tried moves, with tree order as a tie-break.
   return list.filter(t => status(t, progress) === 'ready')
     .sort((a, b) => (progress[b.id] ?? -1) - (progress[a.id] ?? -1));
+}
+
+// Shared prerequisites can appear on several paths to the same combo.
+// Stop at ready moves so a legacy streak never requires relearning its parents.
+export function practiceSteps(trick, progress) {
+  const ready = new Set();
+  function visit(target) {
+    for (const step of missing(target, progress)) {
+      if (status(step, progress) === 'ready') ready.add(step);
+      else visit(step);
+    }
+  }
+  visit(trick);
+  return practiceOrder([...ready], progress);
 }
 
 // The practice bar has room for two shortcuts. Offer different families
