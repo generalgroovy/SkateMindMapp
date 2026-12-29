@@ -1,0 +1,126 @@
+/* Keep the pass-and-play controls inside the existing, scrollable sheet. */
+#skate { overflow-wrap: anywhere }
+#skate .skate-count, #skateRoster label, #skate .skate-tools {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+#skate .skate-count {
+  justify-content: space-between;
+  margin: 14px 0 6px;
+  font-weight: 850;
+  font-size: 18px;
+}
+#skate select, #skate input { font-size: 16px }
+#skateRoster { display: grid; grid-template-columns: minmax(0, 1fr); gap: 7px; margin: 14px 0 }
+#skateRoster b {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: white;
+}
+#skateRoster label:first-child b { background: var(--lime); color: var(--ink) }
+#skateRoster input {
+  height: 44px;
+  padding-inline: 12px;
+  border-radius: 8px;
+  border: 1.5px solid var(--ink);
+}
+#skateRoster input:focus-visible { outline: 3px solid #3475de }
+#content #skate button { gap: 7px; padding: 8px 4px; min-height: 46px }
+#skateActions {
+  display: grid;
+  grid-template-columns: 44px minmax(0, .85fr) minmax(0, 1.15fr);
+  gap: 6px;
+}
+#content #skateActions #skateUndo { border: 0; font-size: 19px }
+#skateRematch { grid-column: 2 / -1 }
+#content #skate .skate-primary, #content #skateActions button {
+  justify-content: center;
+  padding: 9px;
+  font: var(--display);
+  text-transform: uppercase;
+  font-size: 22px;
+  border: 2px solid var(--ink);
+  border-radius: 9px;
+  min-height: 50px;
+}
+#content #skate .skate-primary, #content #skateLand { background: var(--lime); color: var(--ink) }
+#content #skateStart { margin-bottom: 10px }
+#skate details { margin-top: 10px; font-size: 14px }
+#skate summary { padding: 12px 0; cursor: pointer; font-weight: 800 }
+#content #skate p { margin: 0 0 9px; font-size: 14px }
+#skate .skate-board {
+  background: var(--ink);
+  color: white;
+  padding: 13px 15px;
+  border-radius: 11px;
+  margin: 14px 0 10px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px;
+}
+#content #skateHint { color: var(--lime); font-weight: 800; grid-column: 1 / -1; margin: 0 }
+#skateTurn, #skateWinner { font: var(--display); font-size: 32px; text-transform: uppercase }
+#skateTrick { grid-column: 1 / -1; font-size: 15px; font-weight: 700 }
+#content #skate #skateChoose {
+  grid-area: 2 / 2;
+  justify-content: center;
+  width: auto;
+  padding: 6px 9px;
+  border: 1px solid #aeb1a6;
+  border-radius: 7px;
+  color: white;
+  font-size: 13px;
+  min-height: 44px;
+}
+#skateScores { padding: 0; list-style: none; margin: 14px 0 5px }
+#skateScores li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 10px;
+  border-radius: 8px;
+  gap: 8px;
+  min-height: 47px;
+  font-size: 15px;
+}
+#content #skateScores small { margin: 0; font-size: 12px; color: #51534a }
+#skateScores .skate-current { background: #e2f6bc }
+#skateScores span[aria-hidden] { flex: none; display: flex; gap: 4px }
+#skateScores i {
+  display: grid;
+  place-items: center;
+  font: var(--display);
+  font-size: 21px;
+  width: clamp(20px, 6.4vw, 29px);
+  height: 32px;
+  color: #6a6d61;
+  border: 1px solid #b1b5a7;
+  border-radius: 5px;
+}
+#skateScores i.marked { background: var(--ink); color: white; border-color: var(--ink) }
+#content #skate .skate-tools button { font-size: 14px; justify-content: center; padding-inline: 3px }
+#content #skate #skateReset { color: #a53125; font-size: 14px; border: 0; border-top: 1px solid #c9cabe }
+#skateUndo:disabled { opacity: .46 }
+#content #skate #skateBack { flex: none; width: auto; padding-inline: 10px }
+#content #skate .goal-search { display: grid; grid-template-columns: minmax(0, 1fr) auto }
+#content #skate .goal-search .search { gap: 5px; padding-inline: 6px }
+#skateChoices { margin-top: 8px }
+#content #skateChoices button { justify-content: space-between; font-size: 15px }
+#content #skateChoices small { flex: none }
+@media (max-width: 380px) {
+  #skateTurn, #skateWinner { font-size: 26px }
+  #skate .skate-board { padding: 10px }
+  #skateScores li { padding-inline: 6px }
+  #skate .search .icon, #skateChoose .icon { display: none }
+  #content #skateActions button { font-size: 18px; padding-inline: 3px; gap: 4px }
+}
+@media (hover: hover) {
+  #content #skate #skateChoose:hover { background: #383b32 }
+  #content #skate .skate-primary:hover, #content #skateLand:hover { background: #d3ff8b }
+}
