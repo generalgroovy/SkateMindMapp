@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { byId, tricks, GOAL, attempt, backup, readSave } from '../game.js';
+import { byId, tricks, allTricks, GOAL, attempt, backup, readSave } from '../game.js';
 import { rewards, xpFor, maxXP } from '../rewards.js';
 
 const ollie = byId.get('regular|ollie|base');
@@ -36,9 +36,8 @@ test('level boundaries and badge counts hold from fresh to all 108 unlocked', ()
       total += xpFor(tricks[i]);
     } else {
       assert.equal(stats.level, 10);
-      assert.equal(stats.next, null);
+      assert.equal(stats.next, 8800);
       assert.equal(stats.xp, 8100);
-      assert.equal(stats.xp, maxXP);
       assert.equal(stats.badges.filter(b => b.earned).length, 8);
     }
     for (const badge of stats.badges) {
@@ -47,6 +46,11 @@ test('level boundaries and badge counts hold from fresh to all 108 unlocked', ()
     }
   }
   const bases = unlock(tricks.filter(t => t.level === 0));
+  const full = rewards(unlock(allTricks));
+  assert.equal(full.xp, maxXP);
+  assert.equal(full.level, 12);
+  assert.equal(full.next, null);
+  assert.equal(full.badges.filter(b => b.earned).length, 10);
   assert.equal(rewards(bases).level, 2);
   assert.deepEqual(earned(bases), ['pop', 'roots']);
 });

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  stances, tricks, byId, status, mastered, missing, matchesSearch, attempt, followUps,
+  stances, tricks, allTricks, byId, status, mastered, missing, matchesSearch, attempt, followUps,
   practiceOrder, practiceSteps, readProgress, backup,
 } from '../game.js';
 
@@ -19,7 +19,8 @@ function landThree(trick, progress) {
 
 test('every stance has one foundation, six singles, twelve doubles and eight triples', () => {
   assert.equal(tricks.length, 108);
-  assert.equal(byId.size, 108);
+  assert.equal(new Set(tricks.map(t => t.id)).size, 108);
+  assert.equal(byId.size, allTricks.length);
   assert.equal(practiceOrder(tricks, {}).length, 4);
   for (const stance of Object.keys(stances)) {
     const branch = tricks.filter(t => t.stance === stance);

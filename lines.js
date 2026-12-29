@@ -1,11 +1,11 @@
-import { tricks, mastered } from './game.js';
+import { allTricks, mastered } from './game.js';
 
 // Lines use only mastered tricks. Keep this round separate from unlock
 // streaks so a retry never resets an earned skill or pays XP twice.
 export const lineLength = 3;
 
 export function poolFor(progress, stance = '') {
-  return tricks.filter(t => (!stance || t.stance === stance) && mastered(t, progress));
+  return allTricks.filter(t => (!stance || t.stance === stance) && mastered(t, progress));
 }
 
 export function drawLine(pool, previous = [], random = Math.random) {

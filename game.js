@@ -1,3 +1,5 @@
+import { parkNames, parkTricks } from './park.js';
+
 // IDs must remain compatible with the original 108 SkateTree variations.
 export const stances = {
   regular: 'Regular',
@@ -72,6 +74,10 @@ for (const stance of Object.keys(stances)) {
     }
   }
 }
+
+export const groups = { ...stances, ...parkNames };
+export const allTricks = [...tricks, ...parkTricks];
+for (const trick of parkTricks) byId.set(trick.id, trick);
 
 export const GOAL = 3;
 export const mastered = (trick, progress) => progress[trick.id] === GOAL;
@@ -148,8 +154,9 @@ export function followUps(trick, progress) {
   }
   const related = suggestions([...helpers], progress);
   if (related.length) return related;
-  const branch = practiceOrder(tricks.filter(t => t.stance === trick.stance), progress);
-  return branch.length ? branch : practiceOrder(tricks, progress);
+  const catalog = trick.terrain ? parkTricks : tricks;
+  const branch = practiceOrder(catalog.filter(t => t.stance === trick.stance), progress);
+  return branch.length ? branch : practiceOrder(catalog, progress);
 }
 
 export const STORAGE_KEY = 'skatetree-progress-v2';
@@ -169,6 +176,9 @@ export function readSave(data) {
 export function readProgress(data) {
   const isRecord = value => value !== null && typeof value === 'object' && !Array.isArray(value);
   if (!isRecord(data)) throw new Error('Invalid backup');
+  // Only 1.3's raw ID map was unversioned. A damaged wrapper is ambiguous
+  // because 2 means Solid in v1 but an unfinished streak in later saves.
+  if (Object.hasOwn(data, 'progress') !== Object.hasOwn(data, 'version')) throw new Error('Incomplete backup');
   const { version = 1, progress = data } = data;
   if (![1, 2].includes(version) || !isRecord(progress)) throw new Error('Unsupported backup');
   const result = {};
