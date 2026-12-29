@@ -154,7 +154,17 @@ export function followUps(trick, progress) {
 
 export const STORAGE_KEY = 'skatetree-progress-v2';
 export const LEGACY_KEY = 'skatetree-progress-v1';
-export const backup = progress => ({ version: 2, progress });
+// An optional goal keeps old v2 readers compatible. It never grants access.
+export const backup = (progress, goal = null) =>
+  goal ? { version: 2, progress, goal: goal.id } : { version: 2, progress };
+
+export function readSave(data) {
+  const progress = readProgress(data);
+  if (Object.hasOwn(data, 'goal') && (data.version !== 2 || !byId.has(data.goal))) {
+    throw new Error('Invalid goal');
+  }
+  return { progress, goal: byId.get(data.goal) ?? null };
+}
 
 export function readProgress(data) {
   const isRecord = value => value !== null && typeof value === 'object' && !Array.isArray(value);
