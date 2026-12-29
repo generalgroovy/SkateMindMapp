@@ -6,7 +6,7 @@ const path = require('node:path');
 const http = require('node:http');
 const { chromium } = require('playwright-core');
 
-const storage = 'skatetree-progress-v2';
+const storage = 'skatetree-progress-v3';
 const ollie = 'regular|ollie|base';
 const goal = 'regular|shove_flip|bs_kick';
 const types = {
@@ -80,8 +80,13 @@ async function verify(browser, url) {
   await tap('land', 2);
   await tap('bail');
   assert.equal((await save()).progress[ollie], 0);
+  assert.deepEqual((await save()).sessions[0].tricks[ollie], { attempts: 3, lands: 2 });
   await tap('undo');
+  assert.deepEqual((await save()).sessions[0].tricks[ollie], { attempts: 2, lands: 2 });
   assert.equal((await save()).progress[ollie], 2);
+  await tap('consistency');
+  assert.match(await page.locator('.journal-score').textContent(), /2\/2 landed/);
+  await tap('close');
   await tap('land');
   assert.equal(await text('xp'), '25 XP');
   await tap('undo');
@@ -145,9 +150,15 @@ async function verify(browser, url) {
   await tap('treeView');
   const peer = await context.newPage();
   await peer.goto(url);
+  await tap('menu');
+  await tap('openSkate');
+  await page.locator('#skateName1').fill('Still typing');
   await peer.locator('#land').focus();
   await peer.keyboard.press('Enter');
   await page.waitForFunction(() => document.querySelector('#undo').disabled);
+  assert.ok(await page.locator('#skateSetup').isVisible());
+  assert.equal(await page.locator('#skateName1').inputValue(), 'Still typing');
+  await tap('close');
   await tap('goalAction');
   assert.match(await text('message'), /1\/3/);
   await peer.close();
@@ -163,8 +174,91 @@ async function verify(browser, url) {
   await tap('land');
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
   assert.equal(await text('xp'), '8100 XP');
-  await tap('goalAction');
+  await tap('stats');
   assert.equal(await page.locator('.badges .earned').count(), 8);
+  await tap('close');
+
+  // A v2 flatground completion keeps every award. A switch of track must
+  // update the practice controls before a tap can log the wrong trick.
+  await tap('parkView');
+  assert.equal(await text('name'), 'Manual');
+  const track = id => page.locator(`#parkTabs [data-stance="${id}"]`).tap();
+  await track('grinds');
+  assert.equal(await text('name'), 'FS 50-50');
+  await track('transition');
+  assert.equal(await text('name'), 'Pump to fakie');
+  await track('manuals');
+  const manual = 'park|manuals|manual';
+  await tap('bail', 3);
+  await tap('menu');
+  await tap('openSession');
+  assert.match(await page.locator('#recommendations button').first().textContent(), /Manual.*0 of 3/s);
+  await tap('history');
+  await page.locator('#sessionRows summary').first().tap();
+  assert.match(await page.locator('#sessionRows details[open] button').last().textContent(), /0\/3 landed/);
+  await tap('backJournal');
+  await tap('finishSession');
+  assert.equal((await save()).sessions.at(-1).ended, true);
+  await page.locator('#recommendations button').first().tap();
+  await tap('land', 3);
+  assert.equal((await save()).sessions.length, 2);
+  await tap('review');
+  await tap('bail');
+  assert.equal((await save()).progress[manual], 3);
+  assert.equal(await text('xp'), '8125 XP');
+  assert.match(await text('message'), /3\/7 landed/);
+  await tap('undo');
+  assert.match(await text('message'), /3\/6 landed/);
+  await tap('endReview');
+  await tap('brandDeck');
+  assert.ok(await page.locator('#decks [data-id="tide"]').isDisabled());
+  await page.locator('#decks [data-id="race"]').tap();
+  const practiced = await save();
+  assert.equal(practiced.deck, 'race');
+  await page.reload();
+  await page.locator('#brandDeck [data-deck="race"]').waitFor();
+  assert.deepEqual(await save(), practiced);
+
+  await tap('menu');
+  await tap('openSkate');
+  await page.locator('#skateName1').fill('<Ash>');
+  await tap('skateStart');
+  await tap('skateChoose');
+  await page.locator('#skateGroup').selectOption('grinds');
+  assert.equal(await page.locator('#skateChoices button').count(), 8);
+  await page.locator('#skateChoices button').first().tap();
+  await tap('skateLand');
+  assert.match(await text('skateTrick'), /FS 50-50/);
+  await tap('skateBail');
+  await tap('skateUndo');
+  assert.equal(await text('skateTurn'), 'Player 2 matches');
+  await tap('close');
+  await tap('menu');
+  await tap('openSkate');
+  await tap('skateBail');
+  for (let i = 0; i < 4; i++) {
+    await tap('skateLand');
+    await tap('skateBail');
+  }
+  assert.match(await text('skateHint'), /Final try/);
+  await tap('skateBail');
+  assert.equal(await text('skateWinner'), '<Ash> wins!');
+  await tap('skateRematch');
+  assert.equal(await page.locator('#skateScores .marked').count(), 0);
+  assert.deepEqual(await save(), practiced);
+  await tap('close');
+
+  const complete = await page.evaluate(async () => {
+    const { allTricks } = await import('./game.js');
+    return Object.fromEntries(allTricks.map(t => [t.id, 3]));
+  });
+  await importFile({ ...practiced, progress: complete });
+  assert.equal(await text('rank'), 'Lv 12');
+  assert.equal(await text('xp'), '9450 XP');
+  await tap('stats');
+  assert.equal(await page.locator('.badges .earned').count(), 10);
+  await tap('statsDeck');
+  assert.equal(await page.locator('#decks button:enabled').count(), 6);
   await tap('close');
   await page.evaluate(key => localStorage.setItem(key, '{bad'), storage);
   await page.reload();
@@ -175,7 +269,7 @@ async function verify(browser, url) {
   assert.deepEqual(await save(), before);
   assert.deepEqual(errors, []);
   await context.close();
-  console.log('Passed layout, touch, keyboard, goal, XP, line, offline, tabs, backups and recovery checks.');
+  console.log('Passed layout, touch, keyboard, goals, XP, lines, Park, sessions, suggestions, decks, S.K.A.T.E., offline, tabs, backups and recovery.');
 }
 
 async function main() {

@@ -1,0 +1,209 @@
+/* Keep the practice dock in one place across the tree, list and park. */
+[data-stance="manuals"] { --accent: #ffcc69 }
+[data-stance="grinds"] { --accent: #82d8fa }
+[data-stance="transition"] { --accent: #ff9a89 }
+#brandDeck { font: inherit; min-height: 36px }
+#brandDeck .icon[data-deck]:not([data-deck="bolt"]) { stroke: none; fill: none; background: var(--ink); border-radius: 12px }
+#deckButton { padding: 0; flex: none }
+#deckButton svg { width: 100%; height: 100% }
+#brandDeck svg, #deckButton svg { pointer-events: none }
+#consistency, #review, #endReview {
+  min-height: 28px;
+  font-size: 12px;
+  font-weight: 750;
+  gap: 5px;
+  color: var(--accent);
+  white-space: nowrap;
+}
+#consistency { color: #e4e6dc; font-variant-numeric: tabular-nums }
+#review, #endReview { border: 1px solid #878980; padding: 3px 9px; border-radius: 6px }
+#endReview { min-height: 40px; margin-bottom: 5px }
+.eyebrow:has(#review:not([hidden])) #level,
+.eyebrow:has(#pin:not([hidden])) #level { display: none }
+.eyebrow { row-gap: 4px }
+#consistency:hover, #review:hover, #endReview:hover { text-decoration: underline }
+#actions button:focus-visible, .dock button:focus-visible { outline-color: #9bdfff }
+
+/* Original artwork uses the same SVG on the deck chooser, wordmark and dock. */
+#content #decks button { gap: 15px; padding: 12px 0 }
+#decks button > svg:first-child {
+  width: 102px;
+  height: 72px;
+  background-color: var(--ink);
+  border-radius: 9px;
+  flex: none;
+}
+#decks .icon, #content .log-row > svg:last-child { margin-left: auto }
+#decks button:disabled { color: #55574e }
+#decks button:disabled > svg:first-child { opacity: .76 }
+#decks button[aria-pressed=true] > svg:first-child { outline: 3px solid #618d1a; outline-offset: 2px }
+#decks button[aria-pressed=true] .icon { color: #52761d }
+.backup-tools, .stats-tools, #logControls { display: flex; gap: 7px }
+#content .backup-tools button, #content .stats-tools button, #content #logControls button {
+  justify-content: center;
+  align-items: center;
+  border: 1px solid #b1b3a7;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 750;
+  gap: 7px;
+  padding: 8px 4px;
+  min-height: 44px;
+  margin: 0;
+}
+.stats-tools { margin: -10px 0 20px }
+.backup-tools { margin-top: 12px }
+#content #reset { font-size: 14px; justify-content: center; border: 0 }
+
+/* Practice history and suggestions */
+.journal-score { margin-bottom: 10px }
+#content #logControls #history { background: var(--ink); color: white; border-color: var(--ink) }
+#history .icon { color: var(--lime) }
+.log-title { font-size: 17px; margin: 22px 0 3px }
+.log-row i, #parkMoves i {
+  width: 38px; height: 38px; flex: none;
+  display: grid;
+  place-items: center;
+  border: 2px solid;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.log-row i .icon, #parkMoves i .icon { width: 23px; height: 23px }
+#content small:empty { display: none }
+.journal-foot { margin: 16px 0 0; font-size: 14px }
+.journal-foot small + small { padding-top: 10px }
+#content #backJournal { min-height: 44px; font-size: 14px }
+#sessionRows details { border-top: 1px solid #c9cabe }
+#sessionRows summary { cursor: pointer; font-weight: 750; padding: 13px 4px }
+#sessionRows summary:focus-visible { outline: 3px solid #3475de }
+#sessionRows summary small { margin: 5px 0 8px }
+#sessionRows summary .meter { height: 5px; background: #e2e4da }
+#sessionRows .meter i { background: #67892c }
+#sessionRows .log-row { padding-inline: 16px; font-size: 14px; background: #eeeee7 }
+
+/* The park is a separate collection. Every move has a single tap target. */
+#park {
+  width: min(100%, 1050px);
+  min-height: 0;
+  max-height: 100%;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: clamp(12px, 2.8vh, 30px);
+  margin: auto;
+  padding: clamp(14px, 3vh, 36px) var(--edge);
+}
+#parkTabs, #parkMoves { display: grid; gap: 13px }
+#parkTabs { grid-template-columns: repeat(3, minmax(0, 1fr)) }
+#parkTabs button, #parkMoves button {
+  border: 1.5px solid #aeb1a6;
+  border-radius: 12px;
+  background: var(--paper);
+}
+#parkTabs button {
+  min-height: 68px;
+  gap: 12px;
+  padding: 10px 18px;
+  font: var(--display);
+  font-size: clamp(23px, 2vw, 32px);
+  text-transform: uppercase;
+}
+#parkTabs .icon { width: 34px; height: 34px }
+#parkTabs small { margin-left: auto; font: 800 14px/1 Archivo, sans-serif }
+#parkTabs button[aria-pressed=true] {
+  background: var(--accent);
+  border: 2px solid;
+  box-shadow: 0 3px var(--ink);
+}
+#parkMoves {
+  min-height: 0;
+  overflow: auto;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+  padding: 6px;
+  margin: -6px;
+}
+#parkMoves button {
+  min-width: 0;
+  min-height: clamp(78px, 10vh, 108px);
+  justify-content: start;
+  text-align: left;
+  font-weight: 800;
+  padding: 12px 15px;
+  gap: 12px;
+}
+#parkMoves button.locked i { background: #ebede5; color: #66695e; border-color: #b6b8ad }
+#parkMoves button.unlocked i { background: var(--ink); color: var(--accent); border-color: var(--ink) }
+#parkMoves button[aria-pressed=true] {
+  border: 2px solid;
+  box-shadow: 0 3px var(--ink);
+  background: color-mix(in srgb, var(--accent) 32%, var(--paper));
+}
+#parkMoves b { margin-left: auto; white-space: nowrap; font-size: 13px }
+#parkMoves small { display: block; font-size: 13px; font-weight: 600; margin-top: 3px; color: #55574e }
+@media (hover: hover) {
+  #park button:hover { border-color: var(--ink) }
+}
+@media (max-width: 1310px) {
+  nav button { padding-inline: 13px }
+  .xp { display: none }
+}
+@media (max-width: 1060px) {
+  nav { position: static; transform: none }
+  nav button { padding-inline: 10px }
+  .score .icon { display: none }
+}
+@media (max-width: 895px) {
+  #help { display: none }
+  .art { display: none }
+  nav button { gap: 5px }
+}
+@media (max-width: 800px) {
+  .eyebrow:has(#consistency:not([hidden])) #level,
+  .eyebrow:has(#pin:not([hidden])) #consistency,
+  .eyebrow:has(#review:not([hidden])) #consistency { display: none }
+  .eyebrow { gap: 3px 6px }
+  #consistency, #review { font-size: 11px; min-height: 24px }
+  #review { padding-inline: 6px }
+  #park { padding: 12px }
+  #parkTabs button { padding: 8px; gap: 6px; min-height: 50px; font-size: 21px }
+  #parkTabs .icon { width: 24px; height: 24px }
+  #parkTabs small { font-size: 12px }
+  #parkTabs, #parkMoves { gap: 8px }
+  #parkMoves button { font-size: 15px; padding: 9px; gap: 10px }
+}
+@media (max-width: 680px) {
+  #parkTabs button { flex-direction: column; font-size: 20px; gap: 3px }
+  #parkTabs small { margin: 0 }
+  #parkMoves { grid-template-columns: minmax(0, 1fr) }
+  #parkMoves button { min-height: 63px }
+  #parkMoves i { height: 34px; width: 34px }
+  #parkMoves b { font-size: 11px }
+  #parkMoves small { font-size: 12px }
+}
+@media (max-width: 595px) {
+  #brandDeck .icon { width: 1.28em; height: 1em }
+  nav button { padding-inline: 4px; width: 36px }
+  h1 { font-size: clamp(21px, 5.3vw, 26px) }
+}
+@media (max-width: 365px) {
+  h1 { font-size: clamp(16px, 5.4vw, 19px) }
+  #brandDeck .icon { display: block; min-width: 24px; min-height: 23px }
+  nav button { width: 32px }
+  #content .stats-tools button { font-size: 12px; gap: 4px }
+  #decks button > svg:first-child { width: 76px; height: 58px }
+  #content #decks button { gap: 10px; font-size: 14px }
+  #park { padding-inline: 8px }
+  #parkTabs button { font-size: 18px }
+  #parkMoves button { font-size: 14px }
+  #review { padding-inline: 4px; font-size: 10px }
+}
+@media (max-width: 315px) {
+  h1 { font-size: 0 }
+  #brandDeck .icon { width: 35px; height: 28px }
+}
+@media (max-height: 515px) {
+  #parkTabs button { flex-direction: row; font-size: 18px; gap: 6px; min-height: 43px }
+  #parkTabs .icon { display: none }
+  #park { padding-block: 8px; gap: 9px }
+  #parkMoves button { min-height: 58px }
+}

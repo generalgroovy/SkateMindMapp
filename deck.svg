@@ -4,6 +4,9 @@
       <pattern id="dots" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(30)">
         <circle cx="2" cy="2" r="1.25" fill="#181916" stroke="none"/>
       </pattern>
+      <pattern id="checkers" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="skewX(-18)">
+        <path d="M0 0h8v8H0zM8 8h8v8H8z" stroke="none" fill="#181916"/>
+      </pattern>
       <path id="shape" d="M25 67C2 45 12 33 32 33c11 0 27 9 44 10l80-1c19-1 35-12 44-7 11 7 11 22 3 35-9 16-28 25-46 25l-84 1c-17 0-35-14-48-29Z"/>
       <g id="truck">
         <path d="M-8-7h25v20H-8z" fill="#fffdf5" transform="skewX(-18)"/>
@@ -32,11 +35,38 @@
     </g>
     <g transform="translate(0 11) rotate(-27 110 75)">
       <use href="#shape" transform="translate(-2 -6)" stroke="#fffdf5" stroke-width="4" fill="#181916"/>
-      <use href="#shape" fill="var(--accent, #c0f861)"/>
+      <use href="#shape" fill="var(--paint, var(--accent, #c0f861))"/>
       <path d="m25 65 34-3 2 28Q46 85 25 65Zm119-21-26 50h20l24-51Z" fill="url(#dots)" stroke="none"/>
       <path d="m67 47-5 10 5 32m102-45-4 10 2 34M32 38l4 4 10 1m138-1 10-4m-10 38 14-9-9 9 7-3" fill="none" stroke-width="1.6"/>
-      <path d="m120 43-27 28 14-1-8 26 31-37-15 2Z" fill="#181916"/>
-      <path d="m111 58-10 9 9-1-2 7 10-9-10 1Z" fill="#fffdf5" stroke="none"/>
+      <g style="display:var(--show-bolt,inline)">
+        <path d="m120 43-27 28 14-1-8 26 31-37-15 2Z" fill="#181916"/>
+        <path d="m111 58-10 9 9-1-2 7 10-9-10 1Z" fill="#fffdf5" stroke="none"/>
+      </g>
+      <g style="display:var(--show-race,none)" stroke-width="2">
+        <path d="M94 44h48l-17 50H77Z" fill="#fffdf5"/>
+        <path d="M94 44h48l-17 50H77Z" fill="url(#checkers)"/>
+        <path d="M84 46 71 86m79-39-15 44" stroke-width="5"/>
+      </g>
+      <g style="display:var(--show-solar,none)">
+        <circle cx="110" cy="68" r="21" fill="#ffed96"/>
+        <path d="m74 87 23-22 13 14 12-10 28 19-1 6H74Z" fill="#181916"/>
+        <path d="m91 77 6-7 6 8-7-3Z" stroke="none" fill="white"/>
+      </g>
+      <g style="display:var(--show-tide,none)" stroke-width="2.5">
+        <path d="M61 79q22 5 35-18 17-28 37-3-31-7-16 13 11 11 34 3l-9 19H81Z" fill="#fdfcf5"/>
+        <path d="M70 84q18 5 33-15 1 19 41 13l-2 11H79Z" fill="#316bb7"/>
+        <path d="m82 87 14-4m17 3 21 2" stroke="white"/>
+      </g>
+      <g style="display:var(--show-orbit,none)">
+        <circle cx="110" cy="69" r="19" fill="#181916"/>
+        <ellipse cx="110" cy="69" rx="33" ry="7" transform="rotate(-18 110 69)" fill="none" stroke="#fffdf5" stroke-width="5"/>
+        <path d="m79 47 2 6 6 2-6 2-2 6-2-6-6-2 6-2Zm61 27 2 6 6 2-6 2-2 6-2-6-6-2 6-2Z" fill="#181916" stroke="none"/>
+      </g>
+      <g style="display:var(--show-crown,none)">
+        <path d="m87 56 13 9 11-16 10 16 15-9-6 25H93Z" fill="#181916"/>
+        <path d="M94 88h34" stroke-width="5"/>
+        <path d="m111 62 6 8-6 7-6-7Z" stroke="none" fill="#ffdc69"/>
+      </g>
       <path d="M28 52h15m-9 4h11m91 31 11-4m-7 7 9-3" stroke-width="1.4"/>
       <use href="#truck" x="69" y="71"/>
       <use href="#truck" x="166" y="70"/>

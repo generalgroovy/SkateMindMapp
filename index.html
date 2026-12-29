@@ -4,24 +4,29 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f8f7ef">
-  <title>SkateTree • Flatground skill tree</title>
+  <title>SkateTree • Skate practice and games</title>
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icon-192.png">
   <link rel="preload" href="fonts/barlow-condensed.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="practice.css">
+  <link rel="stylesheet" href="skate.css">
   <script type="module" src="app.js"></script>
 </head>
 <body>
   <header>
     <div class="topbar">
-      <h1><svg class="icon" aria-hidden="true"><use href="icons.svg#brand"/></svg>SkateTree</h1>
+      <h1><button id="brandDeck" aria-label="Choose a deck" title="Choose a deck"><svg class="icon" aria-hidden="true"><use href="icons.svg#brand"/></svg></button>SkateTree</h1>
       <nav aria-label="Progress view">
         <button id="treeView" aria-pressed="true" aria-controls="tree" aria-label="Skill tree">
           <svg class="icon" aria-hidden="true"><use href="icons.svg#tree"/></svg><span>Skill tree</span>
         </button>
         <button id="listView" aria-pressed="false" aria-controls="list" aria-label="Trick list">
           <svg class="icon" aria-hidden="true"><use href="icons.svg#list"/></svg><span>Trick list</span>
+        </button>
+        <button id="parkView" aria-pressed="false" aria-controls="park" aria-label="Park" title="Manuals, grinds and transition">
+          <svg class="icon" aria-hidden="true"><use href="icons.svg#park"/></svg><span>Park</span>
         </button>
       </nav>
       <div class="tools">
@@ -30,7 +35,7 @@
           <span class="xp"><b id="xp"></b><span class="meter"><i></i></span></span>
           <span class="score">
             <svg class="icon" aria-hidden="true"><use href="icons.svg#trophy"/></svg>
-            <span><strong id="total">0</strong><span> / 108</span><small>Unlocked</small></span>
+            <span><strong id="total">0</strong><span> / 132</span><small>Unlocked</small></span>
           </span>
           <span id="badgeSummary" class="sr-only"></span>
         </button>
@@ -47,7 +52,11 @@
 
   <main>
     <section id="tree" aria-label="Skill tree for all four stances"></section>
-    <section id="list" aria-label="All 108 tricks" hidden>
+    <section id="park" aria-label="Park tricks" hidden>
+      <div id="parkTabs" role="group" aria-label="Park section"></div>
+      <div id="parkMoves"></div>
+    </section>
+    <section id="list" aria-label="108 flatground tricks" hidden>
       <div class="filters">
         <label class="search">
           <svg class="icon" aria-hidden="true"><use href="icons.svg#search"/></svg>
@@ -88,10 +97,12 @@
       </div>
     </div>
     <div class="dock">
-      <svg class="art" aria-hidden="true"><use href="deck.svg#deck"/></svg>
+      <button id="deckButton" class="art" aria-label="Choose a deck" title="Choose a deck"><svg aria-hidden="true"><use href="deck.svg#deck"/></svg></button>
       <div class="identity">
         <div class="eyebrow">
           <span id="stance"></span><span id="level"></span>
+          <button id="review" hidden>Practice again</button>
+          <button id="consistency" title="Sessions and suggestions" aria-haspopup="dialog"></button>
           <button id="pin" hidden><svg class="icon" aria-hidden="true"><use href="icons.svg#flag"/></svg>Set goal</button>
         </div>
         <h2><button id="choose"><span id="name"></span><svg class="icon" aria-hidden="true"><use href="icons.svg#chevron"/></svg></button></h2>
@@ -99,6 +110,7 @@
       </div>
       <div id="streak">
         <div id="steps" aria-hidden="true"><i>1</i><i>2</i><i>3</i></div>
+        <button id="endReview" hidden>End practice</button>
         <div id="message"></div>
       </div>
       <div id="actions">

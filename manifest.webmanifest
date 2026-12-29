@@ -1,7 +1,7 @@
 {
   "name": "SkateTree",
   "short_name": "SkateTree",
-  "description": "Pick a flatground trick, follow its route and land three in a row. Earn XP and badges across four stances, online or offline.",
+  "description": "Track flatground and park tricks, review practice sessions and play S.K.A.T.E. with friends. Works offline.",
   "id": "./",
   "start_url": "./",
   "scope": "./",
