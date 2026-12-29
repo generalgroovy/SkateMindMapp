@@ -175,6 +175,10 @@ async function verify(browser, url) {
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
   assert.equal(await text('xp'), '8100 XP');
   await tap('stats');
+  const toolRows = await page.locator('.stats-tools button').evaluateAll(buttons =>
+    buttons.map(button => [button.offsetTop, button.offsetHeight]));
+  assert.equal(new Set(toolRows.map(([top]) => top)).size, 1);
+  assert.ok(toolRows.every(([, height]) => height >= 44));
   assert.equal(await page.locator('.badges .earned').count(), 8);
   await tap('close');
 

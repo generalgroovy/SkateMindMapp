@@ -722,7 +722,6 @@ dialog::backdrop { background: #17181480 }
   min-height: 46px;
 }
 #begin .icon { color: var(--lime) }
-#content #statsLine { min-height: 48px; margin: -14px 0 16px }
 .line-tools, .line-controls {
   display: flex;
   gap: 8px;
