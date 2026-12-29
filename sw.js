@@ -1,9 +1,9 @@
 // Bump the version whenever any shipped file changes. Cache Storage is
 // shared by every site on this origin, including other GitHub Pages apps.
 const prefix = 'skatetree-offline:' + self.registration.scope + ':v';
-const cacheName = prefix + '2';
+const cacheName = prefix + '3';
 const assets = [
-  './', 'app.js', 'game.js', 'routes.js', 'rewards.js', 'style.css', 'icons.svg', 'deck.svg',
+  './', 'app.js', 'game.js', 'routes.js', 'rewards.js', 'lines.js', 'style.css', 'icons.svg', 'deck.svg',
   'fonts/archivo.woff2', 'fonts/barlow-condensed.woff2',
   'icon.svg', 'icon-192.png', 'icon-512.png', 'manifest.webmanifest',
 ].map(path => new URL(path, self.registration.scope).href);

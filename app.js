@@ -4,6 +4,7 @@ import {
 } from './game.js';
 import { routeTo, nextStep, suggestGoal, resumeTrick } from './routes.js';
 import { rewards, xpFor } from './rewards.js';
+import { lineLength, poolFor, drawLine, lineAttempt } from './lines.js';
 
 const $ = id => document.getElementById(id);
 const icon = id => `<svg class="icon" aria-hidden="true"><use href="icons.svg#${id}"/></svg>`;
@@ -298,6 +299,7 @@ function showStats() {
       <strong>Level ${level}</strong><b>${xp} XP</b>
       <small>${next ? (next - xp) + ' XP to level ' + (level + 1) : 'Max level'} · ${$('total').textContent}/108 unlocked</small>
     </div>
+    <button id="statsLine">${icon('bolt')} Line challenge</button>
     <h3 class="badges-title">${icon('trophy')} Badges · ${count}/${badges.length}</h3>
     <ul class="badges">${badges.map(b => `
       <li class="${b.earned ? 'earned' : ''}">
@@ -306,8 +308,75 @@ function showStats() {
         <b>${b.earned ? 'Earned' : b.count + '/' + b.goal}</b>
       </li>`).join('')}</ul>
     <p>Each unlock earns XP once. Foundations earn 25, singles 50, doubles 75 and triples 100. A bail only resets that trick’s streak. Undo reverses the last attempt and its rewards.</p>`);
+  $('statsLine').onclick = showLine;
 }
 $('stats').onclick = showStats;
+
+// Keep a round in this dialog only. Its Landed/Bail/Undo controls never
+// touch the practice save or the undo snapshot in the dock.
+function showLine() {
+  const pool = poolFor(progress);
+  if (pool.length < lineLength) {
+    showSheet('Line challenge', `
+      <p><b>${pool.length}/${lineLength} tricks unlocked</b></p>
+      <p>Unlock three tricks in any stance to play. Then try landing them in order without a bail.</p>
+      <button id="linePractice">${icon('arrow')} Back to practice</button>`);
+    $('linePractice').onclick = () => $('sheet').close();
+    return;
+  }
+  const options = branches.filter(b => poolFor(progress, b.stance).length >= lineLength);
+  showSheet('Line challenge', `
+    <div class="line-tools">
+      <select id="lineStance" aria-label="Line stance">
+        <option value="">All stances</option>
+        ${options.map(b => `<option value="${b.stance}">${stances[b.stance]}</option>`).join('')}
+      </select>
+      <button id="shuffle">${icon('reset')} Shuffle</button>
+    </div>
+    <ol id="lineMoves"></ol>
+    <div id="lineStatus" role="status"></div>
+    <div class="line-controls">
+      <button id="lineUndo" title="Undo line attempt" aria-label="Undo line attempt">${icon('undo')}</button>
+      <button id="lineBail">Bail</button>
+      <button id="lineLand">Landed</button>
+    </div>
+    <small>Land all three in order. A bail restarts the line. Closing ends the round. Your XP and trick streaks stay intact.</small>`);
+  if (options.some(b => b.stance === selected.stance)) $('lineStance').value = selected.stance;
+  let round, previous;
+  function update() {
+    const won = round.count === round.moves.length;
+    $('lineMoves').innerHTML = round.moves.map((t, i) => `
+      <li data-stance="${t.stance}" class="${i === round.count ? 'now' : ''}">
+        <i>${i < round.count ? icon('check') : i + 1}</i>
+        <span><small>${stances[t.stance]}</small>${t.name}</span>
+      </li>`).join('');
+    const lead = round.bailed ? 'Bail · Start again' : round.count + '/3';
+    $('lineStatus').textContent = won ? '3/3 · Line complete!' : lead + ' · ' + fullName(round.moves[round.count]);
+    $('lineUndo').disabled = !previous;
+    $('lineBail').hidden = won;
+    $('lineLand').textContent = won ? 'New line' : 'Landed';
+  }
+  function shuffle() {
+    round = drawLine(poolFor(progress, $('lineStance').value), round?.moves);
+    previous = null;
+    update();
+  }
+  function mark(landed) {
+    previous = round;
+    round = lineAttempt(round, landed);
+    update();
+  }
+  $('shuffle').onclick = $('lineStance').onchange = shuffle;
+  $('lineBail').onclick = () => mark(false);
+  $('lineLand').onclick = () => round.count === round.moves.length ? shuffle() : mark(true);
+  $('lineUndo').onclick = () => {
+    round = previous;
+    previous = null;
+    update();
+    $('lineLand').focus();
+  };
+  shuffle();
+}
 
 function renderPaths(locked) {
   const required = locked ? missing(selected, progress) : [];
@@ -325,6 +394,12 @@ function renderPaths(locked) {
   const reward = lastAttempt?.trick === selected && lastAttempt.reward;
   $('cue').innerHTML = icon(locked ? 'lock' : 'star') + (reward || title);
   $('options').replaceChildren();
+  if (!options.length && allDone()) {
+    const play = document.createElement('button');
+    play.innerHTML = 'Line challenge' + icon('arrow');
+    play.onclick = showLine;
+    $('options').append(play);
+  }
   const long = options.slice(0, 2).some(t => t.name.length > 17);
   const count = nested || long || next ? 1 : 2;
   for (const trick of options.slice(0, count)) {
@@ -432,6 +507,7 @@ function record(landed) {
     lastAttempt.reward = [`+${xpFor(selected)} XP`,
       stats.level > before.level && 'Level ' + stats.level,
       ...news.map(b => b.name),
+      poolFor(progress).length === lineLength && 'Line challenge in Menu',
     ].filter(Boolean).join(' · ');
   }
   save();
@@ -580,6 +656,7 @@ function help() {
     <p><b>Build a combo.</b> Learn a BS shove-it and a kickflip in the same stance to open a varial kickflip. Tap a locked trick to see what’s missing.</p>
     <p><b>Choose a goal.</b> Start the suggestion or use the pencil to pick a trick. Tap the flag to see your route or clear the goal. You can still practice any ready trick.</p>
     <p><b>Earn XP and badges.</b> Every unlock counts, including old ones. Tap your level for details.</p>
+    <p><b>Skate a line.</b> After three unlocks, open Line challenge in the menu to link three tricks in order.</p>
     <p><b>Read the tree.</b> Grey means locked, colour means ready and a check marks a completed family. FS is frontside and BS is backside.</p>
     <p>Progress saves in this browser. Export a backup from the menu before switching devices.</p>`);
 }
@@ -612,6 +689,7 @@ $('menu').onclick = () => {
   showSheet('SkateTree', `
     <button id="instructions">${icon('help')} How to play</button>
     <button id="openStats">${icon('trophy')} Level and badges</button>
+    <button id="openLine">${icon('bolt')} Line challenge</button>
     <button id="openGoals">${icon('flag')} ${goal ? 'View goal' : 'Choose a goal'}</button>
     <button id="export">${icon('download')} Export progress</button>
     <button id="import">${icon('upload')} Import progress</button>
@@ -619,6 +697,7 @@ $('menu').onclick = () => {
   $('instructions').onclick = help;
   $('openGoals').hidden = !goal && allDone();
   $('openStats').onclick = showStats;
+  $('openLine').onclick = showLine;
   $('openGoals').onclick = () => goal ? showRoute(goal) : chooseGoal();
   $('export').onclick = exportProgress;
   $('import').onclick = () => $('file').click();

@@ -717,6 +717,53 @@ dialog::backdrop { background: #17181480 }
   min-height: 46px;
 }
 #begin .icon { color: var(--lime) }
+#content #statsLine { min-height: 48px; margin: -14px 0 16px }
+.line-tools, .line-controls {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 15px 0;
+}
+.line-tools select { width: 100%; font-size: 15px; font-weight: 750 }
+#content #shuffle { min-height: 44px; padding: 8px; justify-content: center; border: 0 }
+#lineMoves { list-style: none; padding: 0; margin: 0 }
+#lineMoves li {
+  padding: 11px 12px;
+  font-size: 17px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  border-radius: 9px;
+  color: #585b52;
+}
+#lineMoves li.now { color: var(--ink); background: var(--accent) }
+#lineMoves li.now small { color: inherit }
+#lineMoves i {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 33px;
+  height: 33px;
+  border-radius: 50%;
+  font-style: normal;
+  border: 2px solid;
+}
+#lineMoves .now i { background: var(--ink); color: var(--accent); border-color: var(--ink) }
+#lineStatus { margin-top: 12px; font-size: 14px; font-weight: 750 }
+#content .line-controls button {
+  justify-content: center;
+  gap: 6px;
+  font: var(--display);
+  font-size: 22px;
+  text-transform: uppercase;
+  min-height: 50px;
+  border: 2px solid;
+  border-radius: 9px;
+}
+#content #lineUndo { flex: none; width: 42px; border: 0; font-size: 17px }
+#lineUndo:disabled { opacity: .35 }
+#content #lineLand { background: var(--lime); color: var(--ink) }
 .stat-summary {
   margin: 17px 0 23px;
   padding: 14px 18px;
