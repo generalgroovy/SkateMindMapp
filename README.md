@@ -1,29 +1,50 @@
 # SkateTree
 
-[Play SkateTree](https://generalgroovy.github.io/SkateMindMapp/) to track 108 flatground tricks across Regular, Fakie, Switch and Nollie. Each stance has its own branch and 27 variations.
+[Play SkateTree](https://generalgroovy.github.io/SkateMindMapp/) · [Learn how it works](LEARNING.md) · [Verification notes](VERIFICATION.md)
 
-## How to play
+Pick a flatground trick, see which moves lead to it and track your landings. The four branches cover 108 variations across Regular, Fakie, Switch and Nollie. SkateTree runs in your browser, works offline after setup and needs no account.
 
-1. Pick a board at the top of a branch. Tap **Landed** after each clean make. Three in a row unlocks the trick. **Bail** resets that trick's streak. The undo arrow takes back the most recent attempt.
-2. Follow a suggested move or tap a circle to see its variations. For example, unlock a BS shove-it and a kickflip in the same stance to open a varial kickflip. A triple needs all three matching two-move combinations.
-3. Tap a locked variation to see which tricks you still need. **Trick list** lets you search and compare the same move across all four stances.
+## Your first goal
 
-Grey circles are locked. A coloured circle leads to available moves. A check means every variation in that family is unlocked. FS means frontside and BS means backside.
+1. Tap **Start goal** for a Regular varial kickflip. The pencil opens other goals by stance and name. You can also explore a locked trick before committing.
+2. Start with Ollie. Tap **Landed** after each clean make. Three in a row unlock the trick. **Bail** resets only its current streak. The undo arrow reverses the last practice attempt, including any rewards.
+3. Follow the highlighted route through BS shove-it and Kickflip to Varial kickflip. Either single can come first. Tap the flag to see the checklist, change goals or clear the pin. The goal survives a reload.
+4. You can practice any ready move along the way. **Next trick** returns to the route. **Trick list** lets you search and compare the same movement in all stances.
 
-## On your phone
+Grey circles are locked. Colour means a family is open. A check marks a completed family. FS and BS mean frontside and backside. A double needs its two exact singles in the same stance. A triple needs all three matching doubles. The tree is a game rule for exploring combinations, and skaters can learn in other orders.
 
-Open the game online once to cache it for offline use. The home-screen shortcut and browser can share progress when they use the same site and browser profile. Progress stays on your device. Use **Menu → Export progress** to keep a JSON backup and **Import progress** to move it to another browser.
+## XP, badges and lines
 
-Existing saves and version 1 backups still work. Solid tricks stay unlocked. Wonky tricks stay available with a fresh streak because the previous version did not record consecutive landings. The original local save remains untouched.
+| Unlock | XP |
+| --- | ---: |
+| Foundation | 25 |
+| Single | 50 |
+| Double | 75 |
+| Triple | 100 |
 
-## Run and test
+Tap your **level** to see how close you are to the next one and track eight badges. Each unlock counts once, including earlier progress. A full tree earns 8,100 XP and level 10. There is no daily deadline.
 
-Serve the repository directory with `python -m http.server 8000 --bind 127.0.0.1` and open [localhost:8000](http://localhost:8000/). The app runs without a build step or a backend.
+Once you have three unlocks, try **Menu → Line challenge**. Land the three displayed tricks in order. A bail restarts that line. Undo corrects one tap. Shuffle draws another sequence. Choose a single stance when it has at least three unlocked tricks. Closing the dialog ends the round. Practice streaks and XP stay intact.
 
-Run `npm test` with Node.js 20 or newer. The tests use the built-in Node test runner and need no package install.
+## Offline use and backups
 
-- [game.js](game.js) generates the original stance, family and component IDs. Each prerequisite removes one component and keeps all other directions. The module handles streaks, suggestions, save validation and migration.
-- [app.js](app.js) renders the same progress in the tree, comparison list and practice controls. [style.css](style.css) fits the branches into four columns or a two-by-two phone layout.
-- [sw.js](sw.js) keeps local copies of the game files for offline play and checks the published site for updates on reload.
+- Open the [live site](https://generalgroovy.github.io/SkateMindMapp/) online once and let it finish loading before heading out. An installed shortcut and browser can share progress within one site and browser profile.
+- For an update, visit online, close all SkateTree tabs and installed windows, then reopen. The previous version can stay active while a tab is open.
+- Progress lives on this device. **Menu → Export progress** saves a JSON file with your goal and streaks. Back up before clearing browser data or switching devices. **Import progress** validates the file and asks before replacing current progress. Keep backups private.
+- Version 1 backups still work. Solid becomes unlocked and Wonky stays playable with a fresh streak. Version 2 saves with or without a goal are supported. The original v1 local save stays untouched.
+- If the app warns that saving failed, export your current session before closing. A damaged local save is protected from routine writes. Confirmed import or reset can replace it.
+
+## Develop locally
+
+From the repository root, run `python -m http.server 8000 --bind 127.0.0.1` and open [localhost:8000](http://127.0.0.1:8000/). The app has no build step or runtime package dependencies.
+
+Run `npm test` with Node.js 20+ for the model and service-worker checks. For the optional browser workflow, install Chrome and run the following with Node.js 24.
+
+```sh
+npm install --no-save --ignore-scripts --no-package-lock playwright-core@1.62.1
+npm run test:browser
+```
+
+The browser test starts its own loopback server and uses a fresh profile. Set `CHROME` to an executable path if needed. [LEARNING.md](LEARNING.md) covers debugging, release checks and exercises.
 
 Barlow Condensed and Archivo are bundled under the [Barlow](fonts/OFL-Barlow.txt) and [Archivo](fonts/OFL-Archivo.txt) SIL Open Font Licenses.
