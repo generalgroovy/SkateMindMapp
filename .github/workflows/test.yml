@@ -25,3 +25,7 @@ jobs:
         run: |
           npm install --no-save --ignore-scripts --no-package-lock --no-audit --no-fund playwright-core@1.62.1
           CHROME="$(command -v google-chrome)" npm run test:browser
+      - name: Check the Android package and WebView callbacks
+        run: |
+          python3 -B android/build.py --check
+          CHROME="$(command -v google-chrome)" node tests/android.cjs

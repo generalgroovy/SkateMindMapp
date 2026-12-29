@@ -1,1 +1,9 @@
 node_modules/
+*.apk
+*.idsig
+*.p12
+*.pass
+*.jks
+*.keystore
+device-results/
+__pycache__/
