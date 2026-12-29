@@ -117,16 +117,44 @@ nav button {
 }
 nav [aria-pressed="true"] { color: white; background: var(--ink) }
 nav [aria-pressed="true"] .icon { color: var(--lime) }
-.tools, .score { display: flex; align-items: center }
+.tools, .score, #stats { display: flex; align-items: center }
 .tools { margin-right: -10px }
+#stats {
+  min-height: 44px;
+  padding: 2px 6px;
+  border-radius: 8px;
+  margin-right: 10px;
+  gap: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.rank {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  background: var(--lime);
+  border: 2px solid;
+  border-radius: 7px;
+  box-shadow: 0 2px;
+  transform: rotate(-4deg);
+  font: var(--display);
+  font-size: 19px;
+  text-transform: uppercase;
+  padding: 5px 8px 5px 5px;
+  white-space: nowrap;
+}
+.rank .icon { width: .87em; height: .87em }
+.xp { width: 82px; text-align: left; font-size: 13px; font-weight: 850 }
+.meter { margin-top: 3px; display: block; height: 7px; background: #d7d9ce; border-radius: 6px; overflow: hidden }
+.meter i { display: block; height: 100%; width: var(--fill); background: var(--ink) }
 .score {
   gap: 10px;
   font-size: 14px;
   font-weight: 800;
   line-height: 1;
-  padding-right: 22px;
-  border-right: 1.5px solid #c5c6bb;
-  margin-right: 12px;
+  padding-left: 18px;
+  border-left: 1.5px solid #c5c6bb;
+  margin-left: 5px;
+  text-align: left;
 }
 .score .icon { font-size: 21px }
 .score strong { font-size: 20px; letter-spacing: -.03em }
@@ -153,7 +181,7 @@ main {
   --caption: clamp(11px, 1vw, 15px);
   --shift: calc(var(--caption) * -.84);
   width: min(100%, 1620px);
-  min-height: 476px;
+  min-height: 440px;
   height: 100%;
   max-height: 900px;
   margin: auto;
@@ -322,6 +350,117 @@ main {
 .node.related .disc { border-color: var(--ink); background: var(--accent) }
 .node.related.locked .disc { background: var(--paper) }
 .node.related.unlocked .disc { background: var(--ink) }
+.node.on-route .disc {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 4px var(--accent);
+}
+.node.on-route.locked .disc { background: var(--paper); color: var(--ink) }
+.wires path.on-route { stroke: var(--ink); stroke-width: 2.8 }
+.finish::after {
+  content: "";
+  width: 16px;
+  height: 12px;
+  border: 1.5px solid var(--ink);
+  border-left-width: 3px;
+  transform: rotate(9deg);
+  background: repeating-conic-gradient(white 0 25%, var(--ink) 0 50%) 0 0 / 8px 8px;
+  position: absolute;
+  top: -4px;
+  right: -5px;
+}
+td button.finish { position: relative }
+td .finish::after { top: 3px; right: 3px; transform: scale(.7) }
+
+/* A single practice goal stays in reach in both views. */
+#mission { background: #efefe5; color: var(--ink); border-top: 2px solid }
+.goal-bar {
+  max-width: 1660px;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  padding: 6px var(--edge);
+  gap: 14px;
+}
+#goalInfo {
+  min-width: 0;
+  gap: 13px;
+  min-height: 44px;
+  text-align: left;
+  line-height: 1.15;
+}
+#goalInfo > span:nth-child(2) { min-width: 0 }
+#goalInfo small {
+  display: block;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  font-weight: 800;
+  font-size: 10px;
+  margin-bottom: 3px;
+}
+#goalName { display: block; font-size: 17px; font-weight: 850; overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
+#goalInfo > .icon { width: 15px }
+.flag, .stamp {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  background: var(--accent);
+  border: 2px solid;
+  border-radius: 50%;
+  transform: rotate(-9deg);
+  box-shadow: 0 2px;
+}
+#trail { display: flex; flex: 1; justify-content: center; min-width: 0; align-items: center }
+#trail > span {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 750;
+  color: #585b52;
+}
+#trail > span + span::before { content: ""; height: 0; width: clamp(12px, 2.2vw, 42px); margin: 0 12px; border-top: 2px dotted #999d90 }
+#trail i {
+  display: grid;
+  place-items: center;
+  flex: none;
+  font-style: normal;
+  font-size: 12px;
+  font-weight: 850;
+  border-radius: 50%;
+  width: 23px;
+  height: 23px;
+  border: 1.5px solid #93968a;
+}
+#trail .current, #trail .done { color: var(--ink) }
+#trail .current i { background: var(--accent); border: 2px solid }
+#trail .done i { background: var(--ink); border-color: var(--ink); color: var(--accent) }
+#trail span span { margin-left: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+#trail.compact span span { display: none }
+#trail.compact > span + span::before { margin: 0 5px }
+#goalAction {
+  min-height: 42px;
+  flex: none;
+  padding: 0 16px;
+  background: var(--ink);
+  border: 2px solid var(--ink);
+  color: white;
+  font-size: 14px;
+  font-weight: 750;
+  border-radius: 9px;
+  margin-left: auto;
+}
+#goalAction .icon { color: var(--accent) }
+#changeGoal { margin-right: -8px; flex: none; font-size: 16px }
+#pin {
+  padding: 5px 6px;
+  min-height: 30px;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 750;
+  gap: 4px;
+}
 
 /* Practice stays within thumb reach while the tree or trick list scrolls. */
 #practice {
@@ -332,13 +471,14 @@ main {
 }
 .dock {
   gap: min(3.2vw, 60px);
-  min-height: clamp(144px, 20vh, 191px);
+  min-height: clamp(126px, 18vh, 176px);
   padding-block: 12px;
 }
-.art { width: clamp(120px, 14vw, 208px); height: clamp(115px, 17vh, 168px) }
+.art { width: clamp(120px, 14vw, 208px); height: clamp(100px, 15vh, 152px) }
 .identity { flex: 1; min-width: 0 }
 .eyebrow {
   display: flex;
+  flex-wrap: wrap;
   gap: 13px;
   align-items: center;
   text-transform: uppercase;
@@ -562,30 +702,73 @@ dialog::backdrop { background: #17181480 }
 #content .ready .pill { background: var(--accent) }
 #content .unlocked .pill { color: var(--accent); background: var(--ink) }
 #content .danger { color: #a53125 }
+.goal-search {
+  display: flex;
+  gap: 8px;
+  margin: 16px 0 8px;
+  font-size: 14px;
+}
+#goals { margin-top: 12px; font-size: 14px }
+#content #begin {
+  background: var(--ink);
+  color: white;
+  border-radius: 9px;
+  padding: 10px 15px;
+  min-height: 46px;
+}
+#begin .icon { color: var(--lime) }
+.stat-summary {
+  margin: 17px 0 23px;
+  padding: 14px 18px;
+  border-radius: 10px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  background: var(--ink);
+  color: white;
+}
+.stat-summary strong { font: var(--display); font-size: 34px; color: var(--lime); text-transform: uppercase }
+#content .stat-summary small { grid-column: 1/-1; color: #eee; margin-top: 6px }
+.badges-title { display: flex; gap: 8px; align-items: center; font-size: 17px }
+.badges { list-style: none; padding: 0; margin: 8px 0 0 }
+.badges li {
+  display: flex;
+  gap: 13px;
+  align-items: center;
+  padding: 11px 0;
+  border-bottom: 1px solid #d5d7ca;
+}
+.badges li > b { margin-left: auto; font-size: 12px }
+.stamp { background: #e6e7dc; color: #686a62; border-style: dashed; box-shadow: none; font-size: 18px }
+.earned .stamp { background: var(--lime); border-style: solid; color: var(--ink); box-shadow: 0 2px }
+.earned:nth-child(4n+2) .stamp { background: #ffac76 }
+.earned:nth-child(4n+3) .stamp { background: #c5acff }
+.earned:nth-child(4n) .stamp { background: #82d8fa }
+.badges .earned > b { background: var(--ink); color: var(--lime); padding: 5px 7px; border-radius: 4px }
 #notice {
   background: #fff0cc;
   color: #802c0e;
-  border: 1px solid;
-  border-radius: 8px;
-  padding: 8px 13px;
-  position: absolute;
-  top: 65px;
-  left: 50%;
-  width: max-content;
-  max-width: 90%;
-  transform: translateX(-50%);
-  z-index: 6;
-  font-size: 14px;
+  border-top: 1px solid;
+  padding: 6px var(--edge);
+  text-align: center;
+  font-size: 13px;
 }
 
 @media (hover: hover) {
-  .icon-button:hover, nav [aria-pressed=false]:hover, #content button:hover, td button:hover { background: #dedfd7; color: var(--ink) }
+  .icon-button:hover, #stats:hover, nav [aria-pressed=false]:hover, #content button:hover, td button:hover { background: #dedfd7; color: var(--ink) }
+  #goalAction:hover, #content #begin:hover { background: #383b32 }
+  #goalInfo:hover #goalName, #pin:hover { text-decoration: underline }
   .node:hover .disc { border-color: var(--ink); box-shadow: 0 3px var(--ink) }
   #choose:enabled:hover, #undo:enabled:hover { color: var(--accent) }
   #bail:hover, #options button:hover { background: white; color: var(--ink) }
   #actions #land:hover { background: #d3ff8b; border-color: #d3ff8b }
 }
 
+@media (max-width: 1190px) {
+  .xp { display: none }
+  #stats { gap: 8px }
+  #trail > span + span::before { margin: 0 6px; width: 12px }
+}
 @media (max-width: 1100px) {
   :root { --edge: 22px }
   .dock { gap: 20px }
@@ -599,7 +782,10 @@ dialog::backdrop { background: #17181480 }
   .art { display: none }
   nav button { padding: 10px 12px }
   .tools { margin-right: -8px }
-  .score { margin-right: 5px; padding-right: 12px }
+  .score { margin-left: 0; padding-left: 8px }
+  .score .icon { display: none }
+  #stats { margin-right: 1px }
+  #trail span span { display: none }
   #tree { padding-inline: 5px }
   #tree .caption { font-size: 10px; padding-inline: 1px }
 }
@@ -609,13 +795,24 @@ dialog::backdrop { background: #17181480 }
   nav button span, #help { display: none }
   nav { padding: 3px; border-radius: 9px }
   nav button { width: 44px; height: 37px; font-size: 16px }
+  #trail { display: none }
+  .goal-bar { gap: 7px; padding-block: 4px }
+  #goalInfo { gap: 9px }
+  #goalInfo small { font-size: 9px; letter-spacing: .04em }
+  #goalName { font-size: 15px }
+  #goalAction { padding-inline: 12px; min-height: 40px; font-size: 13px }
+  .flag { width: 31px; height: 31px; font-size: 14px }
+  .node.on-route .disc { box-shadow: 0 0 0 3px var(--accent) }
+  .node.finish::after { transform: scale(.66) rotate(9deg); right: -3px; top: 0 }
+  #pin { padding: 3px; font-size: 11px; min-height: 26px }
+  .eyebrow:has(#pin:not([hidden])) #level { display: none }
   #tree {
     --size: clamp(32px, min(10vw, 4.65dvh), 54px);
     --root: max(44px, calc(var(--size) * 1.21));
     --shift: 0px;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-rows: repeat(2, 1fr);
-    min-height: 443px;
+    min-height: 420px;
     max-height: 760px;
     gap: 16px 0;
     padding: 12px 4px 7px;
@@ -683,13 +880,23 @@ dialog::backdrop { background: #17181480 }
 @media (max-width: 520px) {
   :root { --edge: 13px }
   .topbar { height: 55px }
-  h1 { font-size: clamp(23px, 6.3vw, 31px); gap: 3px }
-  nav { left: 52%; gap: 0; padding: 2px }
+  h1 { font-size: clamp(21px, 5.85vw, 31px); gap: 3px }
+  nav { position: static; transform: none; gap: 0; padding: 2px }
   nav button { width: 38px; height: 36px }
-  .score { font-size: 11px; border: 0; padding: 0; margin-right: 0 }
-  .score strong { font-size: 16px }
-  .score small { font-size: 8px; letter-spacing: .03em; margin-top: 3px }
-  .score .icon { display: none }
+  #stats { gap: 3px; flex-direction: column; padding: 0 3px }
+  .rank { font-size: 14px; padding: 2px 6px; border-width: 1.5px; box-shadow: 0 1px; border-radius: 5px }
+  .score { font-size: 10px; border: 0; padding: 0 }
+  .score strong { font-size: inherit; letter-spacing: normal }
+  .score small { display: none }
+  .goal-bar { gap: 4px }
+  #goalInfo > .icon { display: none }
+  #goalAction { padding-inline: 9px; gap: 5px; font-size: 12px }
+  #goalAction .icon { width: 14px }
+  #changeGoal { width: 38px }
+  .goal-search { gap: 5px }
+  .goal-search .search, .goal-search select { padding-inline: 6px }
+  #content .option { font-size: 15px; gap: 8px }
+  #content .option .pill { font-size: 11px; padding-inline: 5px }
   .tools { margin-right: -10px }
   .icon-button { font-size: 17px }
   dialog { padding-inline: 16px }
@@ -701,6 +908,12 @@ dialog::backdrop { background: #17181480 }
   nav button { width: 34px }
   .eyebrow { font-size: 9px }
   h1 { font-size: 6.25vw }
+  h1 .icon { display: none }
+  #goalInfo small { font-size: 8px }
+  #goalInfo { gap: 6px }
+  #goalName { font-size: 14px }
+  #goalAction .icon { display: none }
+  #changeGoal { width: 34px }
   #steps { gap: 10px }
   #steps i { width: 29px }
   #message { font-size: 11px }
@@ -708,7 +921,7 @@ dialog::backdrop { background: #17181480 }
   #actions button { font-size: 22px }
   #options button { font-size: 12px; padding: 5px }
 }
-@media (max-width: 800px) and (min-height: 755px) {
+@media (max-width: 800px) and (min-height: 865px) {
   #tree { --shift: -2px }
   #tree .node[data-level="1"] .caption {
     display: block;
@@ -719,16 +932,21 @@ dialog::backdrop { background: #17181480 }
   }
   #tree .node[data-level="1"]:not(.locked) .caption { top: calc(50% + var(--size) / 2 + 7px) }
 }
-@media (max-width: 800px) and (max-height: 690px) {
+@media (max-width: 800px) and (max-height: 744px) {
   .topbar { height: 46px }
-  .dock { padding-block: 9px; gap: 7px }
+  .dock { padding-block: 7px; gap: 6px }
+  .goal-bar { padding-block: 1px }
   #actions button { height: 48px }
   #cue { margin-bottom: 4px }
   #choose { font-size: 30px }
-  #tree { min-height: 432px; gap: 12px 0; padding-block: 9px 5px }
+  #tree { --size: 31px; --root: 39px; min-height: 382px; gap: 10px 0; padding-block: 7px 5px }
+  #tree .node { width: 38px; height: 38px }
+  #tree .node:first-of-type { width: var(--root); height: var(--root) }
+  .branch h2 { margin-bottom: 4px }
+  .branch .swipe { font-size: 21px }
   .branch:nth-child(3)::before { top: -8px }
 }
-@media (max-height: 560px) and (orientation: landscape) {
+@media (max-height: 620px) and (orientation: landscape) {
   #tree {
     --size: clamp(31px, 8.6dvh, 48px);
     --root: max(40px, calc(var(--size) * 1.25));
@@ -736,7 +954,8 @@ dialog::backdrop { background: #17181480 }
     grid-template-columns: repeat(4, minmax(0, 1fr));
     grid-template-rows: 1fr;
     padding: 6px 4px;
-    min-height: 216px;
+    min-height: 178px;
+    --root: clamp(36px, 9.8dvh, 52px);
   }
   .branch { padding: 0 2px }
   .branch h2 { margin: 0 auto 4px; gap: 10px }
@@ -749,14 +968,34 @@ dialog::backdrop { background: #17181480 }
     border-left: 1px dashed #bdbfb4;
   }
   .node .caption { display: none }
+  #tree .node { width: var(--root); height: var(--root) }
   .node[aria-pressed=true] .disc::before { inset: -5px -5px -7px; border-width: 1.5px }
   .topbar { height: 48px }
-  .dock { display: flex; min-height: 85px; padding-block: 9px }
+  .goal-bar { padding-block: 0 }
+  #goalAction { min-height: 36px }
+  #trail { display: none }
+  .node.on-route .disc { box-shadow: 0 0 0 2px var(--accent) }
+  .dock { display: flex; min-height: 78px; padding-block: 5px; gap: 10px }
+  #steps { margin-bottom: 4px }
+  #steps i { width: 29px; font-size: 17px }
+  #message, #cue { font-size: 12px }
+  #cue { margin-bottom: 4px }
+  #options button { min-height: 38px; padding: 5px; font-size: 12px }
   .art, #parts { display: none }
   #actions button { font-size: 21px; padding-inline: 12px; height: 45px }
   #actions #land { padding-inline: 12px }
   #choose { font-size: 30px }
   #paths { min-width: 0 }
+}
+@media (max-height: 620px) and (orientation: landscape) and (max-width: 700px) {
+  #actions { gap: 3px }
+  #actions button, #actions #land { padding-inline: 8px; font-size: 18px }
+  #actions #undo { width: 32px }
+  #steps { gap: 10px }
+  #choose.longer { font-size: 18px }
+  #level { display: none }
+  #options button { gap: 4px }
+  #options button .icon { display: none }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important }

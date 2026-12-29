@@ -1,7 +1,9 @@
 import {
   stances, families, tricks, GOAL, mastered, missing, matchesSearch, status, attempt,
-  practiceOrder, practiceSteps, followUps, STORAGE_KEY, LEGACY_KEY, backup, readProgress,
+  practiceOrder, practiceSteps, followUps, STORAGE_KEY, LEGACY_KEY, backup, readSave,
 } from './game.js';
+import { routeTo, nextStep, suggestGoal, resumeTrick } from './routes.js';
+import { rewards, xpFor } from './rewards.js';
 
 const $ = id => document.getElementById(id);
 const icon = id => `<svg class="icon" aria-hidden="true"><use href="icons.svg#${id}"/></svg>`;
@@ -16,23 +18,35 @@ function notice(message = '') {
   $('notice').hidden = !message;
 }
 
+// A damaged or newer local save must survive an accidental tap. In that case
+// keep the current run in memory until a confirmed import or reset.
+let protectedSave = false;
+let unsaved = false;
 function load() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY) ?? localStorage.getItem(LEGACY_KEY);
-    if (raw !== null) return readProgress(JSON.parse(raw));
+    const data = readSave(raw === null ? backup({}) : JSON.parse(raw));
+    protectedSave = false;
+    notice();
+    return data;
   } catch {
-    notice('Could not read your save. Check your backup before logging tricks.');
+    protectedSave = true;
+    notice('Unreadable save preserved. Export this session before closing or import a backup.');
+    return null;
   }
-  return {};
 }
 
-let progress = load();
-let selected = practiceOrder(tricks, progress)[0] || tricks[0];
+let { progress, goal } = load() ?? { progress: {}, goal: null };
+let selected = resumeTrick(goal, progress);
 let lastAttempt = null;
+let stats = rewards(progress);
 
-function save() {
+function save(replace = false) {
+  unsaved = true;
+  if (protectedSave && !replace) return;
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(backup(progress)));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(backup(progress, goal)));
+    protectedSave = unsaved = false;
     notice();
   } catch {
     notice('Storage unavailable. Export progress from the menu to keep it.');
@@ -48,11 +62,11 @@ function summary(trick) {
   return count > 0 && count < GOAL ? `${count}/${GOAL} in a row` : labels[status(trick, progress)];
 }
 
-function select(trick) {
+function select(trick, prefix = '') {
   $('sheet').close();
   selected = trick;
   render();
-  $('announcement').textContent = `${fullName(trick)}, ${summary(trick)}`;
+  $('announcement').textContent = `${prefix}${fullName(trick)}, ${summary(trick)}`;
 }
 
 // Build the tree once, retaining focus and touch targets as progress changes.
@@ -113,20 +127,26 @@ for (const branch of branches) {
   branch.listCounter = th.querySelector('small');
 }
 
-function renderTree() {
+function renderTree(streakOnly = false) {
+  const route = goal ? routeTo(goal, progress) : [];
   for (const node of nodes) {
     const { tricks: group, button, label } = node;
+    if (streakOnly && !group.includes(selected)) continue;
     const done = group.filter(t => mastered(t, progress)).length;
     const ready = practiceOrder(group, progress);
     const active = group.includes(selected);
     const related = group.some(t => selected.requires.includes(t) || selected.next.includes(t));
+    const step = route.find(t => group.includes(t));
     const state = done === group.length ? 'unlocked' : ready.length || done ? 'ready' : 'locked';
     const current = active ? selected : ready[0];
     const streak = progress[current?.id];
     button.className = `node ${state}${related ? ' related' : ''}`;
+    button.classList.toggle('on-route', !!step);
+    button.classList.toggle('finish', !!step && step === goal);
     button.setAttribute('aria-pressed', active);
     const detail = `${done}/${group.length} unlocked, ${ready.length} ready`;
     button.title = `${stances[group[0].stance]} · ${label} · ${group.length === 1 ? summary(group[0]) : detail}`;
+    if (step) button.title += ` · ${step === goal ? 'Goal' : 'On route'} · ${step.name}`;
     button.setAttribute('aria-label', button.title);
     let badge = '';
     if (state === 'unlocked') badge = icon('check');
@@ -138,7 +158,10 @@ function renderTree() {
       button.querySelector('.badge').innerHTML = badge;
     }
   }
+  if (streakOnly) return;
   for (const { from, to, path } of edges) {
+    path.classList.toggle('on-route', route.some(t =>
+      to.tricks.includes(t) && t.requires.some(p => route.includes(p) && from.tricks.includes(p))));
     const related = from.tricks.includes(selected) || to.tricks.includes(selected);
     path.classList.toggle('related', related);
     path.classList.toggle('open', to.tricks.some(t =>
@@ -172,7 +195,7 @@ function renderList() {
     const match = cells.some(({ trick }) => {
       const state = status(trick, progress);
       const practicing = state === 'ready' && Object.hasOwn(progress, trick.id);
-      return matchesSearch(trick, query) && (filter === 'all' || filter === state ||
+      return (!query || matchesSearch(trick, query)) && (filter === 'all' || filter === state ||
         (filter === 'practicing' && practicing));
     });
     row.hidden = !match;
@@ -182,9 +205,10 @@ function renderList() {
       const state = status(trick, progress);
       const previousState = button.className;
       button.className = state;
+      button.classList.toggle('finish', trick === goal);
       button.dataset.stance = trick.stance;
       button.setAttribute('aria-pressed', trick === selected);
-      button.title = `${fullName(trick)} · ${summary(trick)}`;
+      button.title = `${fullName(trick)} · ${summary(trick)}${trick === goal ? ' · Goal' : ''}`;
       button.setAttribute('aria-label', button.title);
       if (state === 'ready') button.textContent = `${progress[trick.id] || 0}/3`;
       else if (previousState !== state) button.innerHTML = icon(state === 'locked' ? 'lock' : 'check');
@@ -207,16 +231,102 @@ $('listView').onclick = () => changeView(true);
 $('search').oninput = renderList;
 $('filter').onchange = renderList;
 
+function startGoal(target) {
+  goal = target;
+  save();
+  select(resumeTrick(goal, progress), `Goal set. ${fullName(goal)}. Practice `);
+}
+
+let displayedGoal;
+function renderGoal(streakOnly) {
+  const target = goal ?? suggestGoal(selected, progress);
+  const next = target && nextStep(target, progress);
+  if (streakOnly && target === displayedGoal?.target && next === displayedGoal?.next) return;
+  displayedGoal = { target, next };
+  $('mission').hidden = !target;
+  $('pin').hidden = true;
+  if (!target) return;
+
+  const route = routeTo(target, progress);
+  const done = route.filter(t => mastered(t, progress)).length;
+  const title = !goal ? 'Suggested goal' : next ? 'Goal' : 'Goal complete';
+  $('mission').dataset.stance = target.stance;
+  $('goalLabel').textContent = `${title} · ${stances[target.stance]}${goal ? ' · ' + done + '/' + route.length : ''}`;
+  $('goalName').textContent = target.name;
+  $('goalInfo').title = `View route to ${fullName(target)} · ${done}/${route.length} unlocked`;
+  $('goalInfo').onclick = () => showRoute(target);
+  $('trail').classList.toggle('compact', route.length > 4);
+  $('trail').innerHTML = route.map((t, i) => {
+    const complete = mastered(t, progress);
+    const state = complete ? 'done' : t === next ? 'current' : '';
+    return `<span class="${state}" title="${t.name}"><i>${complete ? icon('check') : i + 1}</i><span>${t.name}</span></span>`;
+  }).join('');
+
+  const label = !goal ? 'Start goal' : !next ? (allDone() ? 'View badges' : 'New goal') :
+    selected === next ? 'View route' : 'Next trick';
+  $('goalAction').innerHTML = label + icon('arrow');
+  $('goalAction').title = next ? `${label} · ${next.name}` : label;
+  $('goalAction').onclick = () => {
+    if (!goal) startGoal(target);
+    else if (!next) allDone() ? showStats() : chooseGoal();
+    else if (next === selected) showRoute(target);
+    else select(next);
+  };
+  $('changeGoal').hidden = !next;
+  $('pin').hidden = !goal || route.includes(selected) || mastered(selected, progress);
+  $('pin').title = 'Switch goal to ' + fullName(selected);
+}
+
+$('pin').onclick = () => startGoal(selected);
+$('changeGoal').onclick = () => chooseGoal();
+
+function renderStats() {
+  const { level, xp, floor, next, badges } = stats;
+  const count = badges.filter(b => b.earned).length;
+  $('rank').textContent = 'Lv ' + level;
+  $('xp').textContent = xp + ' XP';
+  $('stats').style.setProperty('--fill', (next ? (xp - floor) / (next - floor) * 100 : 100) + '%');
+  $('stats').setAttribute('aria-label',
+    `Level ${level}, ${xp} XP, ${$('total').textContent} of 108 unlocked. View badges, ${count} of ${badges.length} earned`);
+}
+
+function showStats() {
+  const { xp, level, next, badges } = stats;
+  const count = badges.filter(b => b.earned).length;
+  showSheet('Skater stats', `
+    <div class="stat-summary">
+      <strong>Level ${level}</strong><b>${xp} XP</b>
+      <small>${next ? (next - xp) + ' XP to level ' + (level + 1) : 'Max level'} · ${$('total').textContent}/108 unlocked</small>
+    </div>
+    <h3 class="badges-title">${icon('trophy')} Badges · ${count}/${badges.length}</h3>
+    <ul class="badges">${badges.map(b => `
+      <li class="${b.earned ? 'earned' : ''}">
+        <span class="stamp">${icon(b.icon)}</span>
+        <span><b>${b.name}</b><small>${b.description}</small></span>
+        <b>${b.earned ? 'Earned' : b.count + '/' + b.goal}</b>
+      </li>`).join('')}</ul>
+    <p>Each unlock earns XP once. Foundations earn 25, singles 50, doubles 75 and triples 100. A bail only resets that trick’s streak. Undo reverses the last attempt and its rewards.</p>`);
+}
+$('stats').onclick = showStats;
+
 function renderPaths(locked) {
   const required = locked ? missing(selected, progress) : [];
   const nested = required.some(t => status(t, progress) === 'locked');
   const options = locked ? practiceSteps(selected, progress) : followUps(selected, progress);
+  const next = goal && !locked && routeTo(goal, progress).includes(selected) && nextStep(goal, progress);
+  if (next) {
+    const i = options.indexOf(next);
+    if (i !== -1) options.splice(i, 1);
+    options.unshift(next);
+  }
   const title = nested ? 'Practice first' : locked ? 'Unlock first' : !options.length ? 'All 108 unlocked!'
+    : next ? 'Next on your route'
     : selected.next.includes(options[0]) ? 'New tricks to try' : 'Try next';
-  $('cue').innerHTML = icon(locked ? 'lock' : 'star') + title;
+  const reward = lastAttempt?.trick === selected && lastAttempt.reward;
+  $('cue').innerHTML = icon(locked ? 'lock' : 'star') + (reward || title);
   $('options').replaceChildren();
   const long = options.slice(0, 2).some(t => t.name.length > 17);
-  const count = nested || long ? 1 : 2;
+  const count = nested || long || next ? 1 : 2;
   for (const trick of options.slice(0, count)) {
     const button = document.createElement('button');
     const label = trick.stance === selected.stance ? trick.name : fullName(trick);
@@ -234,7 +344,7 @@ function renderPaths(locked) {
     more.className = 'more';
     more.textContent = '+' + (options.length - count);
     more.setAttribute('aria-label', `See all ${options.length} options`);
-    more.onclick = () => showOptions(title, options, true);
+    more.onclick = () => showOptions(next ? 'Try next' : title, options, true);
     $('options').append(more);
   }
 }
@@ -274,15 +384,25 @@ function renderPractice() {
     : ['Land 3 in a row', '1/3 · Two to go', '2/3 · One more!'][count];
 }
 
-function render() {
-  let total = 0;
-  for (const branch of branches) {
-    const done = branch.tricks.filter(t => mastered(t, progress)).length;
-    branch.counter.value = branch.listCounter.textContent = `${done}/${branch.tricks.length}`;
-    total += done;
+function allDone() {
+  return stats.next === null;
+}
+
+// A make or bail short of an unlock only changes one family and possibly
+// the next goal step. Preserve the rest of the tree and its focus targets.
+function render(streakOnly = false) {
+  if (!streakOnly) {
+    let total = 0;
+    for (const branch of branches) {
+      const done = branch.tricks.filter(t => mastered(t, progress)).length;
+      branch.counter.value = branch.listCounter.textContent = `${done}/${branch.tricks.length}`;
+      total += done;
+    }
+    $('total').textContent = total;
+    renderStats();
   }
-  $('total').textContent = total;
-  if (!$('tree').hidden) renderTree();
+  renderGoal(streakOnly);
+  if (!$('tree').hidden) renderTree(streakOnly);
   if (!$('list').hidden) renderList();
   renderPractice();
 }
@@ -304,22 +424,39 @@ function record(landed) {
   if (next === progress) return;
   lastAttempt = { trick: selected, progress, landed };
   progress = next;
-  save();
-  render();
   const won = mastered(selected, progress);
-  if (won) celebrate();
-  $('announcement').textContent = `${fullName(selected)}. ${won ? 'Unlocked! ' + $('cue').textContent : $('message').textContent}`;
+  if (won) {
+    const before = stats;
+    stats = rewards(progress);
+    const news = stats.badges.filter((b, i) => b.earned && !before.badges[i].earned);
+    lastAttempt.reward = [`+${xpFor(selected)} XP`,
+      stats.level > before.level && 'Level ' + stats.level,
+      ...news.map(b => b.name),
+    ].filter(Boolean).join(' · ');
+  }
+  save();
+  render(!won);
+  if (won) {
+    celebrate();
+    if (document.activeElement === document.body || document.activeElement === $('land')) {
+      ($('options').firstElementChild ?? $('stats')).focus({ preventScroll: true });
+    }
+  }
+  const feedback = won ? (selected === goal ? 'Goal complete! ' : 'Unlocked! ') + lastAttempt.reward : $('message').textContent;
+  $('announcement').textContent = `${fullName(selected)}. ${feedback}`;
 }
 
 $('land').onclick = () => record(true);
 $('bail').onclick = () => record(false);
 $('undo').onclick = () => {
   if (!lastAttempt) return;
+  const streakOnly = selected === lastAttempt.trick && !lastAttempt.reward;
   progress = lastAttempt.progress;
+  if (lastAttempt.reward) stats = rewards(progress);
   selected = lastAttempt.trick;
   lastAttempt = null;
   save();
-  render();
+  render(streakOnly);
   $('announcement').textContent = `Undone. ${fullName(selected)}, ${summary(selected)}`;
 };
 
@@ -327,6 +464,7 @@ function showSheet(title, html = '') {
   $('sheetTitle').textContent = title;
   $('content').innerHTML = html;
   if (!$('sheet').open) $('sheet').showModal();
+  else $('close').focus();
   $('sheet').scrollTop = 0;
 }
 
@@ -338,26 +476,96 @@ $('sheet').onclick = event => {
       event.clientY < rect.top || event.clientY > rect.bottom) $('sheet').close();
 };
 
+function option(trick, title, detail, pill, action) {
+  const state = status(trick, progress);
+  const button = document.createElement('button');
+  button.className = `option ${state}`;
+  button.dataset.stance = trick.stance;
+  button.innerHTML = `
+    ${icon({ ready: trick.family.id, unlocked: 'check', locked: 'lock' }[state])}
+    <span>${title}<small>${detail}</small></span>
+    <span class="pill">${pill}</span>`;
+  button.onclick = action;
+  return button;
+}
+
+function requirements(trick) {
+  return 'Needs ' + missing(trick, progress).map(t => t.name).join(' + ');
+}
+
 function showOptions(title, group, suggestions = false) {
   showSheet(title);
   const showStance = suggestions && group.some(t => t.stance !== selected.stance);
   const order = { ready: 0, unlocked: 1, locked: 2 };
-  const sorted = [...group].sort((a, b) => order[status(a, progress)] - order[status(b, progress)]);
+  const route = goal ? routeTo(goal, progress) : [];
+  const sorted = [...group].sort((a, b) => order[status(a, progress)] - order[status(b, progress)] ||
+    Number(route.includes(b)) - Number(route.includes(a)));
   for (const trick of sorted) {
     const state = status(trick, progress);
-    const button = document.createElement('button');
-    button.className = `option ${state}`;
-    button.dataset.stance = trick.stance;
     const detail = state === 'locked'
-      ? 'Needs ' + missing(trick, progress).map(t => t.name).join(' + ')
+      ? requirements(trick)
       : trick.level > 1 ? trick.moves.join(' + ') : '';
-    button.innerHTML = `
-      ${icon({ ready: trick.family.id, unlocked: 'check', locked: 'lock' }[state])}
-      <span>${showStance ? fullName(trick) : trick.name}<small>${detail}</small></span>
-      <span class="pill">${summary(trick)}</span>`;
-    button.onclick = () => select(trick);
-    $('content').append(button);
+    const tag = trick === goal ? 'Goal' : route.includes(trick) ? 'On route' : '';
+    $('content').append(option(trick, showStance ? fullName(trick) : trick.name,
+      [tag, detail].filter(Boolean).join(' · '), summary(trick), () => select(trick)));
   }
+}
+
+function showRoute(target) {
+  const route = routeTo(target, progress);
+  const next = nextStep(target, progress);
+  const pinned = goal === target;
+  const remaining = route.filter(t => !mastered(t, progress));
+  const xp = remaining.reduce((sum, t) => sum + xpFor(t), 0);
+  showSheet(next ? 'Your route' : 'Goal complete', `
+    <p><b>${fullName(target)}</b><small>${route.length - remaining.length}/${route.length} unlocked · ${xp} XP left on this route</small></p>
+    ${next ? `<button id="begin">${icon('flag')} ${pinned ? 'Practice ' + next.name : 'Start goal'}</button>` : ''}
+    <div id="checklist"></div>
+    <button id="pick">${icon('edit')} Choose another goal</button>
+    ${pinned ? `<button id="unpin">${icon('x')} Clear goal</button>` : ''}`);
+  if (next) $('begin').onclick = () => pinned ? select(next) : startGoal(target);
+  for (const trick of route) {
+    const detail = trick === next ? 'Practice next' :
+      status(trick, progress) === 'locked' ? requirements(trick) : '';
+    $('checklist').append(option(trick, trick.name, detail, summary(trick), () => select(trick)));
+  }
+  $('pick').hidden = allDone();
+  $('pick').onclick = () => chooseGoal(target.stance);
+  if (pinned) $('unpin').onclick = () => {
+    goal = null;
+    save();
+    select(selected, 'Goal cleared. ');
+  };
+}
+
+function chooseGoal(stance = goal?.stance ?? selected.stance) {
+  const available = tricks.filter(t => !mastered(t, progress));
+  if (!available.length) return showStats();
+  if (!available.some(t => t.stance === stance)) stance = available[0].stance;
+  showSheet('Choose a goal', `
+    <div class="goal-search">
+      <label class="search">${icon('search')}<input id="findGoal" type="search" placeholder="Find a trick" aria-label="Find a goal" autocomplete="off"></label>
+      <select id="goalStance" aria-label="Goal stance">
+        ${branches.map(b => `<option value="${b.stance}">${stances[b.stance]}</option>`).join('')}
+      </select>
+    </div>
+    <small>Pick an unearned trick to start its route. Your streaks stay intact.</small>
+    <div id="goals"></div>`);
+  $('goalStance').value = stance;
+  function filterGoals() {
+    const options = tricks.filter(t => t.stance === $('goalStance').value &&
+      !mastered(t, progress) && matchesSearch(t, $('findGoal').value));
+    $('goals').replaceChildren();
+    if (!options.length) $('goals').textContent = 'No goals here. Try another stance or search.';
+    for (const trick of options) {
+      const count = routeTo(trick, progress).filter(t => !mastered(t, progress)).length;
+      const detail = `${count} ${count === 1 ? 'step' : 'steps'} left · ${xpFor(trick)} XP for this trick`;
+      $('goals').append(option(trick, trick.name, detail,
+        trick === goal ? 'Current' : summary(trick), () => startGoal(trick)));
+    }
+  }
+  $('goalStance').onchange = $('findGoal').oninput = filterGoals;
+  filterGoals();
 }
 
 $('choose').onclick = () => showOptions(
@@ -370,13 +578,15 @@ function help() {
     <p><b>Pick a stance.</b> Start with its top board. Tap any circle to see its tricks. The list compares all four stances side by side.</p>
     <p><b>Land three in a row.</b> Tap Landed after each make. Bail resets only that trick’s streak. The undo arrow takes back your last attempt.</p>
     <p><b>Build a combo.</b> Learn a BS shove-it and a kickflip in the same stance to open a varial kickflip. Tap a locked trick to see what’s missing.</p>
+    <p><b>Choose a goal.</b> Start the suggestion or use the pencil to pick a trick. Tap the flag to see your route or clear the goal. You can still practice any ready trick.</p>
+    <p><b>Earn XP and badges.</b> Every unlock counts, including old ones. Tap your level for details.</p>
     <p><b>Read the tree.</b> Grey means locked, colour means ready and a check marks a completed family. FS is frontside and BS is backside.</p>
     <p>Progress saves in this browser. Export a backup from the menu before switching devices.</p>`);
 }
 $('help').onclick = help;
 
 function exportProgress() {
-  const blob = new Blob([JSON.stringify(backup(progress), null, 2)], { type: 'application/json' });
+  const blob = new Blob([JSON.stringify(backup(progress, goal), null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
@@ -386,27 +596,36 @@ function exportProgress() {
 }
 
 function replaceProgress(next) {
-  progress = next;
+  ({ progress, goal } = next);
+  stats = rewards(progress);
   lastAttempt = null;
-  selected = practiceOrder(tricks, progress)[0] || tricks[0];
+  selected = resumeTrick(goal, progress);
   $('sheet').close();
   $('search').value = '';
   $('filter').value = 'all';
-  save();
+  save(true);
   render();
+  $('announcement').textContent = `Progress replaced. ${stats.xp} XP. ${fullName(selected)}.`;
 }
 
 $('menu').onclick = () => {
   showSheet('SkateTree', `
     <button id="instructions">${icon('help')} How to play</button>
+    <button id="openStats">${icon('trophy')} Level and badges</button>
+    <button id="openGoals">${icon('flag')} ${goal ? 'View goal' : 'Choose a goal'}</button>
     <button id="export">${icon('download')} Export progress</button>
     <button id="import">${icon('upload')} Import progress</button>
     <button id="reset" class="danger">${icon('reset')} Reset progress</button>`);
   $('instructions').onclick = help;
+  $('openGoals').hidden = !goal && allDone();
+  $('openStats').onclick = showStats;
+  $('openGoals').onclick = () => goal ? showRoute(goal) : chooseGoal();
   $('export').onclick = exportProgress;
   $('import').onclick = () => $('file').click();
   $('reset').onclick = () => {
-    if (confirm('Reset all 108 tricks? This clears every unlock and streak.')) replaceProgress({});
+    if (confirm('Reset all 108 tricks? This replaces your save, including all unlocks, streaks and your goal.')) {
+      replaceProgress({ progress: {}, goal: null });
+    }
   };
 };
 
@@ -414,8 +633,11 @@ $('file').onchange = async () => {
   try {
     const file = $('file').files[0];
     if (!file) return;
-    const next = readProgress(JSON.parse(await file.text()));
-    if (confirm('Replace all current progress with this backup?')) replaceProgress(next);
+    if (file.size > 1024 * 1024) throw new Error('Backup too large');
+    const next = readSave(JSON.parse(await file.text()));
+    const unlocked = tricks.filter(t => mastered(t, next.progress)).length;
+    const label = next.goal ? fullName(next.goal) : 'no goal';
+    if (confirm(`Replace all current progress with this backup? ${unlocked}/108 unlocked, ${label}.`)) replaceProgress(next);
   } catch {
     alert('Invalid SkateTree backup. Your progress is unchanged.');
   } finally {
@@ -425,11 +647,22 @@ $('file').onchange = async () => {
 
 // An installed window and a browser tab can share the same progress store.
 window.addEventListener('storage', event => {
-  if (event.key !== STORAGE_KEY) return;
-  progress = load();
+  if (event.key !== STORAGE_KEY && event.key !== null) return;
+  if (unsaved) {
+    protectedSave = true;
+    notice('Another tab changed progress. Export this session before reloading.');
+    return;
+  }
+  const data = load();
+  if (!data) return;
+  const changed = goal !== data.goal;
+  ({ progress, goal } = data);
+  stats = rewards(progress);
   lastAttempt = null;
+  if (changed) selected = resumeTrick(goal, progress);
   $('sheet').close();
   render();
+  $('announcement').textContent = 'Progress updated from another tab.';
 });
 
 render();

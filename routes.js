@@ -30,3 +30,11 @@ export function suggestGoal(selected, progress) {
   const combo = branch.find(t => t.level === 2 && t.parts.sh === 'bs' && t.parts.fl === 'kick');
   return combo ?? practiceOrder(branch, progress)[0] ?? practiceOrder(tricks, progress)[0] ?? null;
 }
+
+export function resumeTrick(goal, progress) {
+  const active = goal && nextStep(goal, progress);
+  if (active) return active;
+  const practice = practiceOrder(tricks, progress)[0];
+  if (practice && Object.hasOwn(progress, practice.id)) return practice;
+  return goal ?? practice ?? tricks[0];
+}

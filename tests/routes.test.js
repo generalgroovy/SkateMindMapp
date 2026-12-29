@@ -1,13 +1,21 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { tricks, byId, GOAL, status, attempt, readProgress } from '../game.js';
-import { routeTo, nextStep, suggestGoal } from '../routes.js';
+import { routeTo, nextStep, suggestGoal, resumeTrick } from '../routes.js';
 
 const ollie = byId.get('regular|ollie|base');
 const shove = byId.get('regular|shove|bs');
 const kick = byId.get('regular|flip|kick');
 const varial = byId.get('regular|shove_flip|bs_kick');
 const triple = byId.get('regular|shove_bodyvarial_flip|bs_bs_kick');
+
+test('a finished goal no longer obscures a new active streak on reload', () => {
+  assert.equal(resumeTrick(ollie, { [ollie.id]: GOAL }), ollie);
+  const save = { [ollie.id]: GOAL, [kick.id]: 2 };
+  assert.equal(resumeTrick(ollie, save), kick);
+  assert.equal(resumeTrick(null, save), kick);
+  assert.equal(resumeTrick(shove, save), shove);
+});
 
 test('a suggested goal follows the inspected move and never points at a completed trick', () => {
   assert.equal(suggestGoal(ollie, {}), varial);

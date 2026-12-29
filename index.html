@@ -25,10 +25,14 @@
         </button>
       </nav>
       <div class="tools">
-        <div class="score">
-          <svg class="icon" aria-hidden="true"><use href="icons.svg#trophy"/></svg>
-          <div><strong id="total">0</strong><span> / 108</span><small>Unlocked</small></div>
-        </div>
+        <button id="stats" aria-haspopup="dialog" title="Level and badges">
+          <span class="rank"><svg class="icon" aria-hidden="true"><use href="icons.svg#bolt"/></svg><span id="rank"></span></span>
+          <span class="xp"><b id="xp"></b><span class="meter"><i></i></span></span>
+          <span class="score">
+            <svg class="icon" aria-hidden="true"><use href="icons.svg#trophy"/></svg>
+            <span><strong id="total">0</strong><span> / 108</span><small>Unlocked</small></span>
+          </span>
+        </button>
         <button id="help" class="icon-button" aria-label="How to play" title="How to play">
           <svg class="icon" aria-hidden="true"><use href="icons.svg#help"/></svg>
         </button>
@@ -37,6 +41,7 @@
         </button>
       </div>
     </div>
+    <div id="notice" role="alert" hidden></div>
   </header>
 
   <main>
@@ -67,10 +72,27 @@
   </main>
 
   <section id="practice" aria-label="Practice a trick">
+    <div id="mission">
+      <div class="goal-bar">
+        <button id="goalInfo" aria-haspopup="dialog">
+          <span class="flag"><svg class="icon" aria-hidden="true"><use href="icons.svg#flag"/></svg></span>
+          <span><small id="goalLabel"></small><b id="goalName"></b></span>
+          <svg class="icon" aria-hidden="true"><use href="icons.svg#chevron"/></svg>
+        </button>
+        <div id="trail" aria-hidden="true"></div>
+        <button id="goalAction"></button>
+        <button id="changeGoal" class="icon-button" title="Choose a goal" aria-label="Choose a goal" aria-haspopup="dialog">
+          <svg class="icon" aria-hidden="true"><use href="icons.svg#edit"/></svg>
+        </button>
+      </div>
+    </div>
     <div class="dock">
       <svg class="art" aria-hidden="true"><use href="deck.svg#deck"/></svg>
       <div class="identity">
-        <div class="eyebrow"><span id="stance"></span><span id="level"></span></div>
+        <div class="eyebrow">
+          <span id="stance"></span><span id="level"></span>
+          <button id="pin" hidden><svg class="icon" aria-hidden="true"><use href="icons.svg#flag"/></svg>Set goal</button>
+        </div>
         <h2><button id="choose"><span id="name"></span><svg class="icon" aria-hidden="true"><use href="icons.svg#chevron"/></svg></button></h2>
         <div id="parts"></div>
       </div>
@@ -103,7 +125,6 @@
     <div id="content"></div>
   </dialog>
   <input id="file" type="file" accept=".json,application/json" hidden>
-  <div id="notice" role="alert" hidden></div>
   <div id="announcement" class="sr-only" role="status"></div>
 </body>
 </html>
