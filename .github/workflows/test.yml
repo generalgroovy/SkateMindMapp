@@ -1,0 +1,27 @@
+name: SkateTree checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Test rules, saves and offline behavior
+        run: npm test
+      - name: Exercise the app in Chrome
+        run: |
+          npm install --no-save --ignore-scripts --no-package-lock --no-audit --no-fund playwright-core@1.62.1
+          CHROME="$(command -v google-chrome)" npm run test:browser

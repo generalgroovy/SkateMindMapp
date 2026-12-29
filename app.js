@@ -64,9 +64,11 @@ function summary(trick) {
 }
 
 function select(trick, prefix = '') {
+  const fromOption = $('options').contains(document.activeElement);
   $('sheet').close();
   selected = trick;
   render();
+  if (fromOption && status(trick, progress) === 'ready') $('land').focus({ preventScroll: true });
   $('announcement').textContent = `${prefix}${fullName(trick)}, ${summary(trick)}`;
 }
 
@@ -148,12 +150,13 @@ function renderTree(streakOnly = false) {
     const detail = `${done}/${group.length} unlocked, ${ready.length} ready`;
     button.title = `${stances[group[0].stance]} · ${label} · ${group.length === 1 ? summary(group[0]) : detail}`;
     if (step) button.title += ` · ${step === goal ? 'Goal' : 'On route'} · ${step.name}`;
-    button.setAttribute('aria-label', button.title);
     let badge = '';
     if (state === 'unlocked') badge = icon('check');
     else if (state === 'locked') badge = icon('lock');
     else if (streak && streak < GOAL) badge = `${streak}/3`;
     else if (done) badge = `${done}/${group.length}`;
+    const fraction = state === 'ready' && !!badge;
+    button.setAttribute('aria-label', fraction ? `${badge} ${label} · ${button.title}` : button.title);
     if (node.badge !== badge) {
       node.badge = badge;
       button.querySelector('.badge').innerHTML = badge;
@@ -209,7 +212,8 @@ function renderList() {
       button.classList.toggle('finish', trick === goal);
       button.dataset.stance = trick.stance;
       button.setAttribute('aria-pressed', trick === selected);
-      button.title = `${fullName(trick)} · ${summary(trick)}${trick === goal ? ' · Goal' : ''}`;
+      const detail = state === 'ready' && !progress[trick.id] ? '0/3 · Ready' : summary(trick);
+      button.title = `${fullName(trick)} · ${detail}${trick === goal ? ' · Goal' : ''}`;
       button.setAttribute('aria-label', button.title);
       if (state === 'ready') button.textContent = `${progress[trick.id] || 0}/3`;
       else if (previousState !== state) button.innerHTML = icon(state === 'locked' ? 'lock' : 'check');
@@ -287,8 +291,7 @@ function renderStats() {
   $('rank').textContent = 'Lv ' + level;
   $('xp').textContent = xp + ' XP';
   $('stats').style.setProperty('--fill', (next ? (xp - floor) / (next - floor) * 100 : 100) + '%');
-  $('stats').setAttribute('aria-label',
-    `Level ${level}, ${xp} XP, ${$('total').textContent} of 108 unlocked. View badges, ${count} of ${badges.length} earned`);
+  $('badgeSummary').textContent = `View level and badges, ${count} of ${badges.length} earned`;
 }
 
 function showStats() {
@@ -418,7 +421,7 @@ function renderPaths(locked) {
     const more = document.createElement('button');
     more.className = 'more';
     more.textContent = '+' + (options.length - count);
-    more.setAttribute('aria-label', `See all ${options.length} options`);
+    more.setAttribute('aria-label', `${more.textContent} · See all ${options.length} options`);
     more.onclick = () => showOptions(next ? 'Try next' : title, options, true);
     $('options').append(more);
   }
